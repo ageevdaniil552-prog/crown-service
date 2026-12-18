@@ -1,0 +1,8 @@
+Text Document.txt
+cloudflared.exe
+*.exe
+uploads/
+compress.py
+compress_photos.py
+fix_links.py
+static/drom_selected.csv

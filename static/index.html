@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crown Service</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><circle cx='256' cy='256' r='250' fill='%230a0e1a' stroke='%231a5fb4' stroke-width='8'/><path d='M170 190 L170 330 Q170 345 185 345 L327 345 Q342 345 342 330 L342 190 Q342 175 327 175 L185 175 Q170 175 170 190 Z' fill='white'/><rect x='195' y='190' width='28' height='140' fill='%230a0e1a'/><rect x='242' y='190' width='28' height='140' fill='%230a0e1a'/><rect x='289' y='190' width='28' height='140' fill='%230a0e1a'/><path d='M225 175 L225 140 L256 120 L287 140 L287 175 Z' fill='white' stroke='%230a0e1a' stroke-width='4'/></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0a0e1a;--bg2:#111827;--card:#1a2332;--hover:#243044;--accent:#1a5fb4;--accent2:#3584e4;--grad:linear-gradient(135deg,#1a5fb4,#3584e4);--ok:#22c55e;--err:#ef4444;--warn:#f59e0b;--txt:#fff;--txt2:#94a3b8;--brd:#1e293b;--r:16px;--rs:12px}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+.app{display:flex;min-height:100vh}
+.login-screen{position:fixed;inset:0;background:radial-gradient(circle at 50% 0%,#1a2340,#0a0e1a);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
+.login-container{width:100%;max-width:400px;background:var(--bg2);border-radius:var(--r);padding:40px 32px;border:1px solid var(--brd);text-align:center}
+.login-logo-icon{width:110px;height:110px;margin:0 auto 20px;border-radius:50%;overflow:hidden;box-shadow:0 8px 32px rgba(26,95,180,.4)}
+.login-logo-icon svg{width:100%;height:100%}
+.login-logo h1{font-size:28px;font-weight:700;margin-bottom:4px}
+.login-logo h1 span{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.login-logo p{color:var(--txt2);font-size:14px;margin-bottom:24px}
+.login-form{display:flex;flex-direction:column;gap:16px;text-align:left}
+.input-group label{display:block;font-size:13px;color:var(--txt2);margin-bottom:8px;font-weight:500}
+.input-group input{width:100%;padding:14px 16px;background:var(--bg);border:2px solid var(--brd);border-radius:var(--rs);color:var(--txt);font-size:16px;outline:none}
+.input-group input:focus{border-color:var(--accent)}
+.login-btn{width:100%;padding:16px;background:var(--grad);color:#fff;border:none;border-radius:var(--rs);font-size:16px;font-weight:600;cursor:pointer}
+.login-error{background:var(--err);color:#fff;padding:12px;border-radius:var(--rs);font-size:14px;text-align:center;display:none;margin-top:8px}
+.login-error.show{display:block}
+.sidebar{width:280px;background:var(--bg2);border-right:1px solid var(--brd);padding:20px 0;position:fixed;height:100vh;overflow-y:auto;z-index:100}
+.sidebar-header{padding:0 20px 20px;border-bottom:1px solid var(--brd);margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.sidebar-logo{width:44px;height:44px;border-radius:50%;overflow:hidden;flex-shrink:0}
+.sidebar-logo svg{width:100%;height:100%}
+.sidebar-title{font-size:18px;font-weight:700}
+.sidebar-title span{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-section{padding:0 12px;margin-bottom:24px}
+.nav-section-title{font-size:11px;color:var(--txt2);text-transform:uppercase;letter-spacing:1px;padding:0 16px;margin-bottom:8px;font-weight:600}
+.nav-item{display:flex;align-items:center;padding:12px 16px;border-radius:var(--rs);cursor:pointer;transition:.2s;margin-bottom:4px;color:var(--txt2);font-size:15px;font-weight:500}
+.nav-item:hover{background:var(--hover);color:var(--txt)}
+.nav-item.active{background:rgba(26,95,180,.2);color:var(--accent2)}
+.nav-item .icon{width:24px;margin-right:12px;font-size:18px;text-align:center}
+.nav-item .badge{margin-left:auto;background:var(--accent);color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.user-card{position:absolute;bottom:0;left:0;right:0;padding:16px 20px;border-top:1px solid var(--brd);background:var(--bg2);display:flex;align-items:center;gap:12px}
+.user-avatar{width:44px;height:44px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.user-name{font-size:15px;font-weight:600}
+.user-role{font-size:12px;color:var(--txt2)}
+.logout-btn{width:36px;height:36px;border-radius:10px;background:var(--hover);border:none;color:var(--txt2);cursor:pointer;font-size:18px}
+.main{margin-left:280px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.header{background:rgba(17,24,39,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--brd);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.header-left{display:flex;align-items:center;gap:16px}
+.header-title{font-size:22px;font-weight:700}
+.header-badge{background:var(--grad);color:#fff;padding:4px 12px;border-radius:12px;font-size:12px;font-weight:600}
+.header-actions{display:flex;gap:10px}
+.btn{padding:10px 18px;border-radius:var(--rs);border:none;cursor:pointer;font-size:14px;font-weight:600;transition:.2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--grad);color:#fff}
+.btn-primary:hover{opacity:.9}
+.btn-secondary{background:var(--card);color:var(--txt);border:1px solid var(--brd)}
+.btn-secondary:hover{background:var(--hover)}
+.btn-success{background:var(--ok);color:#fff}
+.btn-success:hover{opacity:.9}
+.btn-danger{background:var(--err);color:#fff}
+.btn-warning{background:var(--warn);color:#fff}
+.content{padding:24px;flex:1}
+.page{display:none}
+.page.active{display:block;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--card);border-radius:var(--r);padding:20px;border:1px solid var(--brd)}
+.stat-label{font-size:12px;color:var(--txt2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;font-weight:600}
+.stat-value{font-size:32px;font-weight:700;margin-bottom:4px}
+.stat-change{font-size:12px;font-weight:600;color:var(--ok)}
+.toolbar{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.search-box{flex:1;min-width:200px;position:relative}
+.search-box input{width:100%;padding:12px 16px 12px 44px;background:var(--card);border:1px solid var(--brd);border-radius:var(--rs);color:var(--txt);font-size:15px;outline:none}
+.search-box input:focus{border-color:var(--accent)}
+.search-box .search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--txt2);font-size:18px}
+.filter-group{display:flex;gap:10px;flex-wrap:wrap}
+.filter-select{padding:10px 14px;background:var(--card);border:1px solid var(--brd);border-radius:var(--rs);color:var(--txt);font-size:14px;outline:none;cursor:pointer}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.product-card{background:var(--card);border-radius:var(--r);border:1px solid var(--brd);overflow:hidden;transition:.3s;position:relative;cursor:pointer}
+.product-card:hover{transform:translateY(-4px);box-shadow:0 8px 32px rgba(0,0,0,.4);border-color:var(--accent)}
+.product-card.sold{opacity:.6}
+.product-image{width:100%;height:200px;background:var(--hover);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.product-image img{width:100%;height:100%;object-fit:cover}
+.product-image .placeholder{font-size:64px;opacity:.3}
+.product-image .photo-count{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.7);color:#fff;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:600}
+.product-info{padding:16px}
+.product-name{font-size:16px;font-weight:700;margin-bottom:6px;line-height:1.3}
+.product-sku{font-size:13px;color:var(--txt2);margin-bottom:12px}
+.product-sku span{color:var(--accent2);font-weight:600}
+.product-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.product-car{font-size:13px;color:var(--txt2);flex:1}
+.product-price{font-size:20px;font-weight:700}
+.product-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tag{padding:3px 10px;border-radius:8px;font-size:11px;font-weight:600}
+.tag-body{background:rgba(26,95,180,.2);color:var(--accent2)}
+.tag-eng{background:rgba(245,158,11,.2);color:var(--warn)}
+.tag-qty{background:rgba(34,197,94,.2);color:var(--ok)}
+.product-footer{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--brd)}
+.product-condition{background:var(--hover);color:var(--txt2);padding:4px 10px;border-radius:8px;font-size:12px;font-weight:600}
+.product-drom{background:rgba(34,197,94,.2);color:var(--ok);padding:4px 10px;border-radius:8px;font-size:12px;font-weight:600}
+.product-actions{display:flex;gap:8px;margin-top:12px}
+.product-btn{flex:1;padding:10px;border-radius:10px;border:none;cursor:pointer;font-size:13px;font-weight:600;transition:.2s;display:flex;align-items:center;justify-content:center;gap:4px}
+.product-btn.view{background:rgba(26,95,180,.2);color:var(--accent2)}
+.product-btn.view:hover{background:var(--accent);color:#fff}
+.product-btn.edit{background:rgba(245,158,11,.2);color:var(--warn)}
+.product-btn.edit:hover{background:var(--warn);color:#fff}
+.product-btn.sell{background:rgba(34,197,94,.2);color:var(--ok)}
+.product-btn.sell:hover{background:var(--ok);color:#fff}
+.product-btn.del{background:rgba(239,68,68,.2);color:var(--err)}
+.product-btn.del:hover{background:var(--err);color:#fff}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(10px);z-index:1000;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.active{display:flex}
+.modal{background:var(--bg2);border-radius:var(--r);border:1px solid var(--brd);padding:32px;max-width:720px;width:100%;max-height:90vh;overflow-y:auto;position:relative}
+.modal h2{font-size:22px;margin-bottom:20px}
+.modal-actions{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+.modal-close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:10px;background:var(--hover);border:none;color:var(--txt2);cursor:pointer;font-size:18px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;color:var(--txt2);margin-bottom:6px;font-weight:500}
+.form-group label .req{color:var(--err)}
+.form-input,.form-select,.form-textarea{width:100%;padding:12px;background:var(--bg);border:1px solid var(--brd);border-radius:var(--rs);color:var(--txt);font-size:15px;outline:none}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent)}
+.form-textarea{min-height:80px;resize:vertical;font-family:inherit}
+.row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.qty-control{display:flex;align-items:center;gap:8px}
+.qty-btn{width:40px;height:40px;border-radius:10px;background:var(--card);border:1px solid var(--brd);color:var(--txt);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.qty-btn:hover{background:var(--hover)}
+.qty-input{width:80px;text-align:center;padding:10px;background:var(--bg);border:1px solid var(--brd);border-radius:var(--rs);color:var(--txt);font-size:16px;font-weight:600}
+.catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:20px}
+.catalog-cat{background:var(--card);border:1px solid var(--brd);border-radius:var(--rs);padding:14px;cursor:pointer;transition:.2s}
+.catalog-cat:hover{border-color:var(--accent);background:var(--hover)}
+.catalog-cat.active{border-color:var(--accent);background:rgba(26,95,180,.2)}
+.catalog-cat .cat-icon{font-size:28px;margin-bottom:6px}
+.catalog-cat .cat-name{font-size:13px;font-weight:600;margin-bottom:2px}
+.catalog-cat .cat-count{font-size:11px;color:var(--txt2)}
+.catalog-sub{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.catalog-sub-item{background:var(--bg);border:1px solid var(--brd);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:13px;transition:.2s}
+.catalog-sub-item:hover{border-color:var(--accent);background:var(--hover)}
+.catalog-sub-item.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.import-card{background:var(--card);border-radius:var(--r);border:1px solid var(--brd);padding:24px;margin-bottom:24px}
+.import-card h2{font-size:20px;margin-bottom:8px}
+.import-card p{color:var(--txt2);font-size:14px;margin-bottom:20px}
+.drom-info{background:rgba(26,95,180,.1);border:1px solid var(--accent);border-radius:var(--r);padding:20px;margin-bottom:20px}
+.drom-info h3{margin-bottom:12px}
+.drom-info ol{margin-left:20px;color:var(--txt2);line-height:1.8;font-size:14px}
+.drom-info ol b{color:var(--txt)}
+.drom-info a{color:var(--accent2)}
+.empty-state{padding:60px 20px;text-align:center;color:var(--txt2);grid-column:1/-1}
+.empty-state .icon{font-size:64px;margin-bottom:16px;opacity:.3}
+.mobile-menu-btn{display:none;width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--brd);color:var(--txt);cursor:pointer;align-items:center;justify-content:center;font-size:20px}
+.toast-container{position:fixed;top:20px;right:20px;z-index:2000;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--bg2);border:1px solid var(--brd);border-radius:var(--rs);padding:14px 20px;font-size:14px;box-shadow:0 8px 32px rgba(0,0,0,.4);animation:slideIn .3s;display:flex;align-items:center;gap:10px}
+.toast.success{border-left:4px solid var(--ok)}
+.toast.error{border-left:4px solid var(--err)}
+.toast.info{border-left:4px solid var(--accent)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.photo-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:16px}
+.photo-item{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--brd);background:var(--bg)}
+.photo-item img{width:100%;height:100%;object-fit:cover}
+.photo-item .remove{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:var(--err);color:#fff;border:none;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.photo-item .num{position:absolute;bottom:4px;left:4px;background:rgba(0,0,0,.7);color:#fff;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:600}
+.photo-zone{border:2px dashed var(--brd);border-radius:var(--rs);padding:32px;text-align:center;cursor:pointer;transition:.2s;background:rgba(26,95,180,.05)}
+.photo-zone:hover{border-color:var(--accent);background:rgba(26,95,180,.1)}
+.photo-zone.dragover{border-color:var(--accent2);background:rgba(53,132,228,.15)}
+.photo-zone .icon{font-size:48px;margin-bottom:8px}
+.photo-zone p{color:var(--txt2);font-size:14px}
+.photo-zone .hint{font-size:12px;color:#64748b;margin-top:8px}
+.url-input-row{display:flex;gap:8px;margin-top:12px}
+.url-input-row input{flex:1}
+.counter{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:var(--txt2)}
+.status{padding:16px;border-radius:12px;margin-top:16px;display:none;font-size:14px}
+.status.show{display:block}
+.status.success{background:rgba(34,197,94,.1);border:1px solid var(--ok);color:var(--ok)}
+.status.error{background:rgba(239,68,68,.1);border:1px solid var(--err);color:var(--err)}
+.status.info{background:rgba(26,95,180,.1);border:1px solid var(--accent);color:var(--accent2)}
+.drom-item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;border:1px solid var(--brd);margin-bottom:6px;transition:.2s;cursor:pointer}
+.drom-item:hover{background:var(--hover);border-color:var(--accent)}
+.drom-item.selected{background:rgba(26,95,180,.15);border-color:var(--accent)}
+.drom-item input[type="checkbox"]{width:18px;height:18px;cursor:pointer;accent-color:var(--accent)}
+.drom-thumb{width:50px;height:50px;border-radius:8px;object-fit:cover;background:var(--bg);flex-shrink:0}
+.drom-info-box{flex:1;min-width:0}
+.drom-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drom-meta{font-size:12px;color:var(--txt2);margin-top:2px}
+.drom-price{font-weight:700;font-size:14px;color:var(--accent2);flex-shrink:0}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--brd);border-radius:4px}
+@media (max-width:768px){
+.sidebar{transform:translateX(-100%)}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0}
+.mobile-menu-btn{display:flex}
+.header{padding:12px 16px}
+.header-title{font-size:18px}
+.content{padding:16px}
+.stats-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+.stat-value{font-size:24px}
+.products-grid{grid-template-columns:1fr;gap:12px}
+.toolbar{flex-direction:column;align-items:stretch}
+.filter-group{width:100%}
+.filter-select{flex:1}
+.btn span{display:none}
+.catalog-grid{grid-template-columns:repeat(2,1fr)}
+.modal{padding:20px;max-height:95vh}
+}
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+<div class="login-container">
+<div class="login-logo">
+<div class="login-logo-icon" id="loginLogo"></div>
+<h1>Crown <span>Service</span></h1>
+<p>Система управления автозапчастями</p>
+</div>
+<form class="login-form" onsubmit="handleLogin(event)">
+<div class="input-group"><label>Логин</label><input type="text" id="loginUsername" placeholder="Введите логин" autocomplete="off"></div>
+<div class="input-group"><label>Пароль</label><input type="password" id="loginPassword" placeholder="Введите пароль"></div>
+<div class="login-error" id="loginError">Неверный логин или пароль</div>
+<button type="submit" class="login-btn">Войти</button>
+</form>
+</div>
+</div>
+
+<div class="app" id="mainApp" style="display:none">
+<aside class="sidebar" id="sidebar">
+<div class="sidebar-header">
+<div class="sidebar-logo" id="sidebarLogo"></div>
+<div class="sidebar-title">Crown <span>Service</span></div>
+</div>
+<nav>
+<div class="nav-section"><div class="nav-section-title">Основное</div>
+<div class="nav-item active" data-page="products"><span class="icon">📦</span><span>Товары</span><span class="badge" id="navProductCount">0</span></div>
+<div class="nav-item" data-page="sold"><span class="icon">✅</span><span>Проданные</span><span class="badge" id="navSoldCount">0</span></div>
+<div class="nav-item" data-page="add"><span class="icon">➕</span><span>Добавить товар</span></div>
+</div>
+<div class="nav-section"><div class="nav-section-title">Операции</div>
+<div class="nav-item" data-page="import"><span class="icon">📥</span><span>Импорт</span></div>
+<div class="nav-item" data-page="drom"><span class="icon">📤</span><span>Выгрузка на Дром</span></div>
+</div>
+</nav>
+<div class="user-card"><div class="user-avatar">D</div><div style="flex:1"><div class="user-name">Daniil</div><div class="user-role">Администратор</div></div><button class="logout-btn" onclick="handleLogout()">🚪</button></div>
+</aside>
+
+<main class="main">
+<header class="header">
+<div class="header-left"><button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button><h1 class="header-title" id="pageTitle">Товары</h1><span class="header-badge" id="productCount">Все 0</span></div>
+<div class="header-actions"><button class="btn btn-secondary" onclick="showPage('drom')">📤 <span>Дром</span></button><button class="btn btn-primary" onclick="showPage('add')">+ <span>Добавить</span></button></div>
+</header>
+
+<div class="content">
+<!-- СТРАНИЦА ТОВАРОВ -->
+<div class="page active" id="page-products">
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-label">Всего товаров</div><div class="stat-value" id="statTotal">0</div><div class="stat-change">Активно</div></div>
+<div class="stat-card"><div class="stat-label">Продано</div><div class="stat-value" id="statSold">0</div><div class="stat-change">За всё время</div></div>
+<div class="stat-card"><div class="stat-label">На Дроме</div><div class="stat-value" id="statDrom">0</div><div class="stat-change">Выгружено</div></div>
+<div class="stat-card"><div class="stat-label">Стоимость</div><div class="stat-value" id="statValue">0₽</div><div class="stat-change">В наличии</div></div>
+</div>
+<div class="toolbar">
+<div class="search-box"><span class="search-icon">🔍</span><input type="text" placeholder="Поиск..." id="searchInput" oninput="render()"></div>
+<div class="filter-group">
+<select class="filter-select" id="filterBrand" onchange="render()"><option value="">Все марки</option></select>
+<select class="filter-select" id="filterCategory" onchange="render()"><option value="">Все категории</option></select>
+<select class="filter-select" id="filterCondition" onchange="render()"><option value="">Состояние</option><option value="б.у">Б/У</option><option value="новый">Новый</option><option value="контракт">Контракт</option></select>
+</div>
+</div>
+<div class="products-grid" id="productsGrid"></div>
+</div>
+
+<!-- ПРОДАННЫЕ -->
+<div class="page" id="page-sold">
+<div class="toolbar"><h2 style="font-size:20px;">Проданные товары</h2><div style="margin-left:auto"><button class="btn btn-success" onclick="restoreAll()">↺ Вернуть все</button></div></div>
+<div class="products-grid" id="soldGrid"></div>
+</div>
+
+<!-- ДОБАВИТЬ ТОВАР -->
+<div class="page" id="page-add">
+<div class="import-card">
+<h2>📦 Добавить новый товар</h2>
+<p>Заполните данные и сохраните — товар появится в базе на SSD</p>
+</div>
+<div class="form-group">
+<label>Категория запчасти</label>
+<div class="catalog-grid" id="catalogGrid"></div>
+</div>
+<div class="form-group" id="subCatGroup" style="display:none">
+<label>Подкатегория</label>
+<div class="catalog-sub" id="subCatalog"></div>
+</div>
+<div class="form-group"><label>Наименование <span class="req">*</span></label><input type="text" class="form-input" id="fName" placeholder="Например: Катушка зажигания"></div>
+<div class="form-group"><label>Марка <span class="req">*</span></label><button class="btn btn-secondary" style="width:100%;justify-content:center" onclick="openCarModal()">🚗 Выбрать марку / модель / кузов / мотор</button><div id="aiCarInfo" style="font-size:12px;color:var(--txt2);margin-top:8px">Не выбрано</div></div>
+<div class="form-group"><label>Кузов</label><input type="text" class="form-input" id="fBody" placeholder="JZX90, NSP20..."></div>
+<div class="form-group"><label>Год выпуска</label><input type="text" class="form-input" id="fYear" placeholder="1992—1996"></div>
+<div class="form-group"><label>Моторы</label><input type="text" class="form-input" id="fEngines" placeholder="1JZ-GE, 1JZ-GTE"></div>
+<div class="form-group"><label>Цена <span class="req">*</span></label><input type="number" class="form-input" id="fPrice" placeholder="1000"></div>
+<div class="form-group"><label>Количество штук</label>
+<div class="qty-control">
+<button class="qty-btn" onclick="changeQty(-1)">−</button>
+<input type="number" class="qty-input" id="fQty" value="1" min="1">
+<button class="qty-btn" onclick="changeQty(1)">+</button>
+</div>
+</div>
+<div class="form-group"><label>Состояние</label>
+<select class="form-select" id="fCond"><option value="б.у">б.у</option><option value="новый">новый</option><option value="контракт">контракт</option></select>
+</div>
+<div class="form-group"><label>OEM номер</label><input type="text" class="form-input" id="fOem" placeholder="OEM"></div>
+<div class="form-group">
+<label>📷 Фото товара (до 10 штук)</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+<button class="btn btn-secondary" onclick="document.getElementById('photoInput').click()">📁 Загрузить с ПК</button>
+<button class="btn btn-secondary" onclick="addPhotoUrl()">🔗 Добавить по URL</button>
+<input type="file" id="photoInput" style="display:none" accept="image/*" multiple onchange="uploadPhoto(this)">
+</div>
+<div class="photo-zone" id="photoZone" onclick="document.getElementById('photoInput').click()">
+<div class="icon">📤</div>
+<p><b>Нажмите или перетащите фото сюда</b></p>
+<p class="hint">JPG, PNG, GIF, WebP · до 5 МБ каждое</p>
+</div>
+<div class="counter">
+<span>Добавлено фото: <b id="photoCount">0</b> / 10</span>
+<button class="btn btn-secondary" onclick="clearAllPhotos()" style="padding:6px 12px;font-size:12px">🗑️ Очистить</button>
+</div>
+<div class="photo-gallery" id="photoGallery"></div>
+</div>
+<div class="form-group"><label>Описание</label><textarea class="form-textarea" id="fDesc" placeholder="Описание товара..."></textarea></div>
+<div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap">
+<button class="btn btn-primary" onclick="saveProduct()">💾 Сохранить товар</button>
+<button class="btn btn-secondary" onclick="resetForm()">↺ Сбросить</button>
+</div>
+</div>
+
+<!-- ПРОСМОТР ТОВАРА -->
+<div class="page" id="page-view">
+<div id="productView"></div>
+</div>
+
+<!-- ИМПОРТ -->
+<div class="page" id="page-import">
+<div class="import-card">
+<h2>📥 Импорт товаров</h2>
+<p>Загрузите CSV файл с товарами</p>
+<input type="file" id="fileInput" accept=".csv,.json" style="display:none" onchange="handleFileUpload(event)">
+<button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">📁 Выбрать файл</button>
+</div>
+</div>
+
+<!-- ВЫГРУЗКА НА ДРОМ -->
+<div class="page" id="page-drom">
+<div class="drom-info">
+<h3>📤 Как выгрузить товары на Дром</h3>
+<ol>
+<li>Выберите товары галочками или используйте фильтры</li>
+<li>Нажмите <b>«📦 Скачать ZIP выбранных»</b></li>
+<li>Зайдите в <a href="https://baza.drom.ru/my/" target="_blank"><b>кабинет продавца Дрома</b></a></li>
+<li><b>Мои прайс-листы</b> → <b>Обновление → Вручную → Выберите файл</b> → загрузите ZIP</li>
+</ol>
+</div>
+
+<div class="import-card">
+<h2>🔍 Фильтры и выбор</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px">
+<div class="form-group">
+<label>Поиск</label>
+<input type="text" class="form-input" id="dromSearch" placeholder="Название, марка..." oninput="filterDromProducts()">
+</div>
+<div class="form-group">
+<label>Категория</label>
+<select class="form-select" id="dromFilterCat" onchange="filterDromProducts()">
+<option value="">Все категории</option>
+</select>
+</div>
+<div class="form-group">
+<label>Марка</label>
+<select class="form-select" id="dromFilterBrand" onchange="filterDromProducts()">
+<option value="">Все марки</option>
+</select>
+</div>
+<div class="form-group">
+<label>Состояние</label>
+<select class="form-select" id="dromFilterCond" onchange="filterDromProducts()">
+<option value="">Все</option>
+<option value="б.у">Б/У</option>
+<option value="новый">Новый</option>
+<option value="контракт">Контракт</option>
+</select>
+</div>
+</div>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+<button class="btn btn-secondary" onclick="selectAllDrom()">✅ Выбрать все</button>
+<button class="btn btn-secondary" onclick="selectNoneDrom()">⬜ Снять все</button>
+<button class="btn btn-secondary" onclick="selectWithPhotos()">📷 Только с фото</button>
+<button class="btn btn-secondary" onclick="selectWithoutPhotos()">❌ Только без фото</button>
+</div>
+
+<div style="background:var(--bg);padding:12px;border-radius:12px;border:1px solid var(--brd);margin-bottom:16px">
+<span>Выбрано: <b id="selectedCount" style="color:var(--accent2)">0</b> из <b id="totalCount">0</b> товаров</span>
+<span style="margin-left:16px">Размер ZIP: <b id="estimatedSize" style="color:var(--ok)">~0 МБ</b></span>
+</div>
+
+<div id="dromProductList" style="max-height:400px;overflow-y:auto;border:1px solid var(--brd);border-radius:12px;padding:8px"></div>
+</div>
+
+<div class="import-card">
+<h2>📦 Выгрузка выбранных товаров</h2>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+<button class="btn btn-success" onclick="downloadSelectedZip()" id="zipBtn">
+📦 Скачать ZIP выбранных (<span id="zipBtnCount">0</span>)
+</button>
+<button class="btn btn-primary" onclick="downloadSelectedCsv()">
+📄 Скачать CSV выбранных
+</button>
+<button class="btn btn-secondary" onclick="downloadAllDromZip()">
+📦 Скачать ВСЕ товары (ZIP)
+</button>
+<button class="btn btn-secondary" onclick="window.open('https://baza.drom.ru/my/','_blank')">
+🌐 Открыть кабинет Дрома
+</button>
+</div>
+<div id="zipStatus" style="font-size:14px;color:var(--txt2)"></div>
+</div>
+
+<div class="import-card">
+<h2>📊 Общая статистика</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:16px">
+<div style="background:var(--bg);padding:16px;border-radius:12px;border:1px solid var(--brd)">
+<div style="font-size:12px;color:var(--txt2);margin-bottom:4px">Всего товаров</div>
+<div style="font-size:24px;font-weight:700" id="dromTotalProducts">0</div>
+</div>
+<div style="background:var(--bg);padding:16px;border-radius:12px;border:1px solid var(--brd)">
+<div style="font-size:12px;color:var(--txt2);margin-bottom:4px">С фото</div>
+<div style="font-size:24px;font-weight:700;color:var(--ok)" id="dromWithPhotos">0</div>
+</div>
+<div style="background:var(--bg);padding:16px;border-radius:12px;border:1px solid var(--brd)">
+<div style="font-size:12px;color:var(--txt2);margin-bottom:4px">Без фото</div>
+<div style="font-size:24px;font-weight:700;color:var(--warn)" id="dromWithoutPhotos">0</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+<!-- МОДАЛКА РЕДАКТИРОВАНИЯ -->
+<div class="modal-overlay" id="editModal">
+<div class="modal">
+<button class="modal-close" onclick="closeEditModal()">✕</button>
+<h2>✏️ Редактировать товар</h2>
+<div class="form-group"><label>Наименование</label><input type="text" class="form-input" id="eName"></div>
+<div class="form-group"><label>Марка</label><input type="text" class="form-input" id="eBrand"></div>
+<div class="form-group"><label>Модель</label><input type="text" class="form-input" id="eModel"></div>
+<div class="form-group"><label>Кузов</label><input type="text" class="form-input" id="eBody"></div>
+<div class="form-group"><label>Год</label><input type="text" class="form-input" id="eYear"></div>
+<div class="form-group"><label>Моторы</label><input type="text" class="form-input" id="eEngines"></div>
+<div class="form-group"><label>Цена</label><input type="number" class="form-input" id="ePrice"></div>
+<div class="form-group"><label>Количество</label><input type="number" class="form-input" id="eQty" min="1"></div>
+<div class="form-group"><label>Состояние</label><select class="form-select" id="eCond"><option value="б.у">б.у</option><option value="новый">новый</option><option value="контракт">контракт</option></select></div>
+<div class="form-group"><label>OEM</label><input type="text" class="form-input" id="eOem"></div>
+<div class="form-group"><label>Категория</label><input type="text" class="form-input" id="eCategory"></div>
+<div class="modal-actions">
+<button class="btn btn-secondary" onclick="closeEditModal()">Отмена</button>
+<button class="btn btn-primary" onclick="saveEdit()">💾 Сохранить</button>
+</div>
+</div>
+</div>
+
+<!-- МОДАЛКА ВЫБОРА АВТО -->
+<div class="modal-overlay" id="carModal">
+<div class="modal">
+<button class="modal-close" onclick="closeCarModal()">✕</button>
+<h2>🚗 Выбор автомобиля</h2>
+<input type="text" class="form-input" id="carSearch" placeholder="🔍 Поиск марки, модели, кузова или мотора..." oninput="renderCarStep()" style="margin-bottom:16px">
+<div id="carTabs" style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap"></div>
+<button class="btn btn-secondary" id="carBack" style="display:none;margin-bottom:12px" onclick="carGoBack()">‹ Назад</button>
+<div id="carList" style="max-height:50vh;overflow-y:auto;margin-bottom:16px"></div>
+<div class="modal-actions">
+<button class="btn btn-secondary" onclick="closeCarModal()">Отмена</button>
+<button class="btn btn-primary" id="carApply" onclick="applyCar()" disabled>Применить</button>
+</div>
+</div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+var CREDENTIALS={username:"Daniil",password:"Dragen123$"};
+var products=[],sold=[],editingId=null,selectedCategory="",selectedSubCategory="";
+var carStep=0,carSel={brand:"",model:"",body:"",years:"",engines:[]};
+var tempCar={brand:"",model:"",body:"",years:"",engines:[]};
+var currentPhotos=[];
+var dromProducts=[];
+var selectedProducts=new Set();
+
+var LOGO_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0e1a"/><stop offset="1" stop-color="#001a4d"/></linearGradient></defs><circle cx="256" cy="256" r="250" fill="url(#bg)" stroke="#1a5fb4" stroke-width="6"/><circle cx="256" cy="256" r="220" fill="none" stroke="#1a5fb4" stroke-width="3"/><circle cx="256" cy="256" r="140" fill="#0a0e1a" stroke="#1a5fb4" stroke-width="4"/><text x="256" y="90" text-anchor="middle" font-family="Georgia,serif" font-size="42" font-weight="bold" fill="#e0e0e0" letter-spacing="4">CROWN SERVICE</text><text x="256" y="470" text-anchor="middle" font-family="Georgia,serif" font-size="42" font-weight="bold" fill="#e0e0e0" letter-spacing="4">CROWN SERVICE</text><path d="M180 180 L180 340 Q180 355 195 355 L317 355 Q332 355 332 340 L332 180 Q332 165 317 165 L195 165 Q180 165 180 180 Z" fill="#fff" stroke="#0a0e1a" stroke-width="3"/><rect x="205" y="180" width="25" height="160" rx="4" fill="#0a0e1a"/><rect x="243" y="180" width="25" height="160" rx="4" fill="#0a0e1a"/><rect x="281" y="180" width="25" height="160" rx="4" fill="#0a0e1a"/><path d="M230 165 L230 130 L256 115 L282 130 L282 165 Z" fill="#fff" stroke="#0a0e1a" stroke-width="3"/><path d="M240 135 L256 125 L272 135 L272 150 L240 150 Z" fill="#0a0e1a"/></svg>';
+
+var PARTS_CATALOG={
+"Двигатель и компоненты":{icon:"⚙️",subs:["Блок цилиндров","Головка блока (ГБЦ)","Поршни","Коленвал","Распредвал","Клапаны","Прокладки","Масляный насос","Водяной насос (помпа)","Термостат","Радиатор","Ремень ГРМ","Цепь ГРМ","Подушки двигателя"]},
+"Турбины и наддув":{icon:"🌀",subs:["Турбина","Интеркулер","Пайпы","Вестгейт","Блоу-офф"]},
+"Топливная система":{icon:"⛽",subs:["Топливный насос","Форсунки","Топливная рампа","Топливный фильтр","Бензобак","Дроссельная заслонка","Коллектор впускной"]},
+"Система зажигания":{icon:"⚡",subs:["Катушка зажигания","Свечи зажигания","Провода зажигания","Трамблёр","Модуль зажигания","Коммутатор"]},
+"Стартер и генератор":{icon:"🔋",subs:["Стартер","Генератор","Реле стартера","Реле генератора","Щётки генератора","Обгонная муфта"]},
+"Выхлопная система":{icon:"💨",subs:["Коллектор выпускной","Катализатор","Гофра","Резонатор","Глушитель","Приёмная труба","Лямбда-зонд"]},
+"Трансмиссия":{icon:"🔧",subs:["КПП (коробка)","АКПП","Вариатор","Раздатка","Кардан","ШРУС","Привод","Сцепление","Маховик","Кулиса КПП"]},
+"Подвеска":{icon:"🛞",subs:["Рычаг","Сайлентблок","Шаровая опора","Ступица","Подшипник ступицы","Амортизатор","Пружина","Стабилизатор","Стойка стабилизатора","Балка","Рейка рулевая"]},
+"Тормозная система":{icon:"🛑",subs:["Тормозные колодки","Тормозные диски","Тормозные барабаны","Суппорт","Тормозной цилиндр","Тормозные шланги","ABS насос","Датчик ABS"]},
+"Рулевое управление":{icon:"🎯",subs:["Рулевая рейка","Рулевой вал","Рулевой наконечник","Рулевая тяга","ГУР насос","Бачок ГУР","Шланги ГУР"]},
+"Кузов и элементы":{icon:"🚗",subs:["Капот","Крыло переднее","Крыло заднее","Дверь","Крышка багажника","Бампер передний","Бампер задний","Порог","Лонжерон","Стакан"]},
+"Стёкла":{icon:"🪟",subs:["Стекло лобовое","Стекло заднее","Стекло двери передней правой","Стекло двери передней левой","Стекло двери задней правой","Стекло двери задней левой","Стекло задней боковой двери","Стекло люка"]},
+"Оптика и освещение":{icon:"💡",subs:["Фара передняя правая","Фара передняя левая","Фонарь задний правый","Фонарь задний левый","Противотуманка","ПТФ","ДХО","Корректор фар","Блок ксенона","Лампа"]},
+"Зеркала":{icon:"🪞",subs:["Зеркало боковое правое","Зеркало боковое левое","Зеркало салонное","Стекло зеркала","Корпус зеркала","Мотор зеркала"]},
+"Салон и интерьер":{icon:"💺",subs:["Сиденье переднее","Сиденье заднее","AIRBAG","AIRBAG на руль","AIRBAG пассажирский","AIRBAG шторка","Ремень безопасности","Торпедо (панель)","Консоль","Подлокотник","Коврик"]},
+"Климат и отопление":{icon:"❄️",subs:["Кондиционер","Компрессор кондиционера","Радиатор кондиционера","Печка (радиатор отопителя)","Мотор печки","Испаритель","Блок климата"]},
+"Электрика":{icon:"🔌",subs:["Проводка","Блок предохранителей","Реле","Датчики","ЭБУ (мозги)","Аккумулятор","Переключатель стеклоочистителей","Переключатель света фар","Переключатель подрулевой","Замок зажигания","Кнопки"]},
+"Фильтры и расходники":{icon:"🔩",subs:["Масляный фильтр","Воздушный фильтр","Салонный фильтр","Топливный фильтр","Фильтр АКПП"]},
+"Шины и диски":{icon:"🛞",subs:["Диск колёсный","Колесо в сборе","Колпак","Шина"]},
+"Другое":{icon:"📦",subs:["Разное","Комплекты","Крепления","Кронштейны","Заглушки","Декор"]}
+};
+
+var CARS={
+"Toyota":[{m:"Mark II",b:"JZX90",y:"1992—1996",e:["1JZ-GE","1JZ-GTE","2JZ-GE","3S-FE"]},{m:"Mark II",b:"JZX100",y:"1996—2002",e:["1JZ-GE","1JZ-GTE","2JZ-GE"]},{m:"Mark II",b:"JZX110",y:"2000—2007",e:["1JZ-GE","1JZ-GTE","2JZ-FSE"]},{m:"Camry",b:"XV30",y:"2001—2006",e:["2AZ-FE","1MZ-FE","3MZ-FE"]},{m:"Camry",b:"XV40",y:"2006—2011",e:["2AZ-FE","1GR-FE","2GR-FE"]},{m:"Camry",b:"XV50",y:"2011—2017",e:["2AR-FE","2GR-FE"]},{m:"Corolla",b:"E120",y:"2000—2006",e:["1NZ-FE","2NZ-FE","4ZZ-FE","1ZZ-FE"]},{m:"Corolla",b:"E150",y:"2006—2013",e:["1NZ-FE","2NZ-FE","1ZR-FE","2ZR-FE"]},{m:"Corolla Fielder",b:"E120",y:"2000—2006",e:["1NZ-FE","2NZ-FE","4ZZ-FE","1ZZ-FE"]},{m:"Corolla Fielder",b:"E141",y:"2006—2012",e:["1NZ-FE","2NZ-FE","1ZR-FE","2ZR-FE"]},{m:"Funcargo",b:"NCP10",y:"1999—2005",e:["1NZ-FE","2NZ-FE"]},{m:"Platz",b:"XP10",y:"1999—2005",e:["1NZ-FE","2NZ-FE","1SZ-FE"]},{m:"Vitz",b:"XP10",y:"1999—2005",e:["1NZ-FE","2NZ-FE","1SZ-FE"]},{m:"Vitz",b:"XP90",y:"2005—2010",e:["1NZ-FE","2NZ-FE","1KR-FE"]},{m:"Vitz",b:"NSP130",y:"2010—2017",e:["1NZ-FE","1NR-FE","2NR-FE"]},{m:"Yaris",b:"XP90",y:"2005—2011",e:["1NZ-FE","2NZ-FE","1KR-FE"]},{m:"Allion",b:"T240",y:"2001—2007",e:["1NZ-FE","2NZ-FE","1ZZ-FE","3ZZ-FE"]},{m:"Premio",b:"T240",y:"2001—2007",e:["1NZ-FE","2NZ-FE","1ZZ-FE","3ZZ-FE"]},{m:"Corona Premio",b:"T210",y:"1996—2001",e:["3S-FSE","4S-FE","7A-FE"]},{m:"Vista",b:"V50",y:"1998—2003",e:["1ZZ-FE","3S-FE","3S-FSE","4S-FE"]},{m:"Vista Ardeo",b:"V50",y:"1998—2003",e:["1ZZ-FE","3S-FE","3S-FSE","4S-FE"]},{m:"Noah",b:"R60",y:"2001—2007",e:["1NZ-FE","2NZ-FE","3S-FE","1AZ-FSE"]},{m:"Noah",b:"R70",y:"2007—2013",e:["1AZ-FSE","2AZ-FE","3ZR-FAE"]},{m:"Alphard",b:"H20",y:"2008—2015",e:["2AZ-FE","1AZ-FSE","2GR-FE","2AR-FE"]},{m:"Alphard",b:"H30",y:"2015—н.в.",e:["2AR-FE","2GR-FE","2AR-FSE"]},{m:"Estima",b:"R50",y:"2006—2019",e:["2AZ-FE","2AZ-FSE","2GR-FE","2AR-FE"]},{m:"Prius",b:"XW30",y:"2009—2015",e:["2ZR-FXE","3ZR-FXE"]},{m:"Prius",b:"XW50",y:"2015—2023",e:["2ZR-FXE"]},{m:"Passo",b:"K10",y:"2004—2010",e:["1KR-FE","1NZ-FE","2NZ-FE"]},{m:"Passo",b:"K30",y:"2010—2016",e:["1KR-FE","1NR-FE","2NR-FE"]},{m:"RAV4",b:"XA30",y:"2005—2012",e:["1AZ-FE","2AZ-FE","2AD-FTV","3ZR-FAE"]},{m:"RAV4",b:"XA40",y:"2012—2018",e:["2AR-FE","2AR-FSE","2GR-FE"]},{m:"RAV4",b:"XA50",y:"2018—н.в.",e:["M20A-FKS","A25A-FKS","A25A-FXS"]},{m:"Harrier",b:"XU60",y:"2013—2020",e:["3ZR-FAE","2GR-FE","2AR-FXE"]},{m:"Harrier",b:"XU80",y:"2020—н.в.",e:["M20A-FKS","A25A-FKS","A25A-FXS"]},{m:"Land Cruiser Prado",b:"J150",y:"2009—2023",e:["2TR-FE","1GR-FE","1GD-FTV","2GD-FTV"]},{m:"Land Cruiser",b:"J200",y:"2007—2021",e:["1GR-FE","2UR-FE","1VD-FTV"]},{m:"Hilux",b:"N130",y:"2015—н.в.",e:["2TR-FE","1GD-FTV","2GD-FTV"]},{m:"Hiace",b:"H200",y:"2004—2019",e:["2TR-FE","1GR-FE","1KD-FTV","2KD-FTV"]},{m:"Supra",b:"A80",y:"1993—2002",e:["2JZ-GE","2JZ-GTE"]},{m:"Supra",b:"A90",y:"2019—н.в.",e:["B58","B48"]},{m:"86",b:"ZN6",y:"2012—2020",e:["FA20"]},{m:"GR86",b:"ZN8",y:"2021—н.в.",e:["FA24"]},{m:"Altezza",b:"SXE10",y:"1998—2005",e:["3S-GE","3S-GTE"]},{m:"Crown",b:"S170",y:"1999—2003",e:["1G-FE","1JZ-FSE","2JZ-FSE","3S-FSE"]},{m:"Crown",b:"S180",y:"2003—2008",e:["1GR-FE","2GR-FSE","3GR-FSE","4GR-FSE"]},{m:"Crown",b:"S210",y:"2012—2018",e:["2GR-FSE","4GR-FSE"]},{m:"Town Ace",b:"KR30",y:"1982—1986",e:["3Y","4Y","5Y","2C"]},{m:"Town Ace",b:"KR40",y:"1986—1992",e:["3Y","4Y","5Y","2C","3C"]},{m:"Lite Ace",b:"KR30",y:"1982—1986",e:["3Y","4Y","5Y","2C"]},{m:"Lite Ace",b:"KR40",y:"1986—1992",e:["3Y","4Y","5Y","2C","3C"]},{m:"Windom",b:"MCV20",y:"1996—2001",e:["1MZ-FE"]},{m:"Gaia",b:"MNC10",y:"1998—2004",e:["3S-FS","2TZ-FE"]},{m:"Sprinter",b:"E110",y:"1995—2000",e:["4A-FE","5A-FE","7A-FE","3S-FE"]},{m:"Tercel",b:"L50",y:"1996—1999",e:["4E-FE","5E-FE"]},{m:"Avensis",b:"T220",y:"2003—2008",e:["1AZ-FSE","2AZ-FE","1CD-FTV","2AD-FTV"]},{m:"Probox",b:"NCP50",y:"2002—2014",e:["1NZ-FE","2NZ-FE","1ND-TV"]},{m:"Sienta",b:"XP170",y:"2015—2022",e:["1NZ-FE","2NR-FE","1NR-FKE","2ZR-FXE"]}],
+"Honda":[{m:"Civic",b:"EG",y:"1991—1995",e:["D13B","D15B","D16A","B16A"]},{m:"Civic",b:"EK",y:"1995—2000",e:["D13B","D15B","D16A","B16A","B18C"]},{m:"Civic",b:"EU",y:"2000—2005",e:["D14A","D15B","D17A","K20A"]},{m:"Civic",b:"FD",y:"2005—2011",e:["R18A","K20A","N22A"]},{m:"Civic",b:"FC",y:"2015—2021",e:["L15B","L15BT","K20C"]},{m:"Accord",b:"CL",y:"1997—2002",e:["F20B","F20C","H22A"]},{m:"Accord",b:"CL7",y:"2002—2008",e:["K20A","K24A","K20Z"]},{m:"Accord",b:"CU",y:"2008—2015",e:["K20A","K24A","J35Z"]},{m:"Torneo",b:"CF3",y:"1997—2003",e:["F20B","F20B Turbo"]},{m:"Torneo",b:"CF4",y:"1997—2003",e:["F20B","F20B Turbo","H22A"]},{m:"Torneo",b:"CF5",y:"1997—2003",e:["F20B","H22A","H23A"]},{m:"Torneo",b:"CF6",y:"1997—2003",e:["J30A","3.0 V6"]},{m:"Fit",b:"GD",y:"2001—2007",e:["L13A","L15A"]},{m:"Fit",b:"GE",y:"2007—2013",e:["L13A","L15A","LE5"]},{m:"Fit",b:"GK",y:"2013—2020",e:["L13B","L15B","LEB"]},{m:"Stream",b:"RN",y:"2000—2006",e:["D17A","K20A","K24A"]},{m:"Odyssey",b:"RB3",y:"2003—2008",e:["K20A","K24A","J30A"]},{m:"Odyssey",b:"RB5",y:"2008—2013",e:["K20A","K24A","J35Z"]},{m:"Freed",b:"GB",y:"2008—2016",e:["L15A","LEA","L15B"]},{m:"Mobilio",b:"GB",y:"2001—2008",e:["D15B","L15A"]},{m:"Stepwgn",b:"RF",y:"1996—2001",e:["B20B","F20B","F23A"]},{m:"Stepwgn",b:"RK",y:"2005—2009",e:["K20A","K24A","R18A","R20A"]},{m:"Stepwgn",b:"RP",y:"2009—2015",e:["R18A","R20A","L15A","L15BT"]},{m:"S-MX",b:"RH",y:"1996—2002",e:["F20B","H22A"]},{m:"Logo",b:"GA",y:"1996—2001",e:["D13B","D15B"]},{m:"CR-V",b:"RD",y:"1995—2001",e:["B20B","B20Z","D20B"]},{m:"CR-V",b:"RE",y:"2006—2011",e:["K20A","K24A","R20A","N22A"]},{m:"CR-V",b:"RM",y:"2011—2016",e:["R20A","K24A","N22B"]},{m:"HR-V",b:"GH",y:"1998—2006",e:["D13B","D15B","D16A"]},{m:"HR-V",b:"RU",y:"2014—2021",e:["R18A","L15B"]},{m:"Vezel",b:"RU",y:"2013—2021",e:["R18A","L15B"]},{m:"NSX",b:"NA",y:"1990—2005",e:["C30A","C32B"]},{m:"NSX",b:"NC",y:"2016—2022",e:["J30Y"]},{m:"S2000",b:"AP",y:"1999—2009",e:["F20C","F22C"]},{m:"Integra",b:"DC5",y:"2001—2006",e:["K20A","K20Z"]},{m:"N-Box",b:"JF",y:"2011—2017",e:["S07A","S07B"]},{m:"N-Box",b:"JF3",y:"2017—2023",e:["S07A","S07B"]}],
+"Mazda":[{m:"Familia",b:"BJ",y:"1998—2003",e:["FP-DE","FS-DE","FS-ZE","ZL-VE"]},{m:"Familia",b:"BH",y:"1994—1998",e:["B3","B5","B6","B8","BP-ZE","FS-DE"]},{m:"323",b:"BA",y:"1994—1998",e:["BP-ZE","FS-ZE"]},{m:"3",b:"BK",y:"2003—2009",e:["LF-DE","L3-VE","MZR 1.6","MZR 2.0","MZR 2.3"]},{m:"3",b:"BL",y:"2009—2013",e:["LF-DE","L3-VE","MZR 1.6","MZR 2.0","MZR 2.5"]},{m:"3",b:"BM",y:"2013—2018",e:["P5-VPS","PE-VPS","PY-VPS","SKYACTIV-G 2.0","SKYACTIV-G 2.5"]},{m:"6",b:"GG",y:"2002—2007",e:["LF-VE","L3-VE","L8-VE","RF20"]},{m:"6",b:"GH",y:"2007—2012",e:["LF-VE","L3-VE","L8-VE","RF20"]},{m:"6",b:"GJ",y:"2012—2018",e:["PE-VPS","PY-VPS","SKYACTIV-G 2.0","SKYACTIV-G 2.5"]},{m:"Atenza",b:"GG",y:"2002—2007",e:["LF-VE","L3-VE","L8-VE","RF20","RF-T"]},{m:"Atenza",b:"GH",y:"2007—2012",e:["LF-VE","L3-VE","L8-VE","RF20","MZR-CD 2.0","MZR-CD 2.2"]},{m:"Atenza",b:"GJ",y:"2012—2018",e:["PE-VPS","PY-VPS","SKYACTIV-G 2.0","SKYACTIV-G 2.5","SKYACTIV-D 1.8","SKYACTIV-D 2.2","2.5 Turbo"]},{m:"Atenza",b:"GL",y:"2018—н.в.",e:["PE-VPS","PY-VPS","SKYACTIV-G 2.0","SKYACTIV-G 2.5","SKYACTIV-D 1.8","SKYACTIV-D 2.2","2.5 Turbo"]},{m:"2",b:"DE",y:"2007—2014",e:["ZJ-VE","ZY-VE","MZR 1.3","MZR 1.5"]},{m:"2",b:"DJ",y:"2014—2022",e:["P3-VPS","P5-VPS","SKYACTIV-G 1.3","SKYACTIV-G 1.5"]},{m:"Demio",b:"DE",y:"2007—2014",e:["ZJ-VE","ZY-VE"]},{m:"CX-5",b:"KE",y:"2012—2017",e:["PE-VPS","PY-VPS","SKYACTIV-G 2.0","SKYACTIV-G 2.5"]},{m:"CX-5",b:"KF",y:"2017—2022",e:["PE-VPS","PY-VPS","SKYACTIV-G 2.0","SKYACTIV-G 2.5"]},{m:"CX-3",b:"DK",y:"2014—2021",e:["P5-VPS","SKYACTIV-G 1.5","SKYACTIV-G 2.0"]},{m:"CX-30",b:"DM",y:"2019—н.в.",e:["P5-VPS","PE-VPS","PY-VPS","SKYACTIV-G 2.0","SKYACTIV-G 2.5"]},{m:"MX-5",b:"NA",y:"1989—1997",e:["B6-ZE","BP-ZE"]},{m:"MX-5",b:"NB",y:"1997—2005",e:["BP-ZE","B6-ZE"]},{m:"MX-5",b:"NC",y:"2005—2015",e:["LF-VE","L3-VE"]},{m:"MX-5",b:"ND",y:"2015—н.в.",e:["P5-VPS","SKYACTIV-G 1.5","SKYACTIV-G 2.0"]},{m:"RX-7",b:"FD",y:"1991—2002",e:["13B-REW"]},{m:"RX-8",b:"SE",y:"2003—2012",e:["13B-MSP"]},{m:"MPV",b:"LW",y:"1999—2006",e:["AJ","L3"]},{m:"Premacy",b:"CP",y:"1999—2005",e:["FP","FS","RF"]},{m:"Carol",b:"HB",y:"2004—2009",e:["K6A"]},{m:"Carol",b:"HB23",y:"2009—2015",e:["K6A"]},{m:"Flair",b:"MJ",y:"2012—2017",e:["R06A","R06D"]},{m:"Scrum",b:"DG",y:"1999—2005",e:["F6A","F6D"]},{m:"Xedos 6",b:"TA",y:"1992—1999",e:["B6","KF-ZE","K8-ZE","1.6","1.8","2.0","2.0 V6"]},{m:"Xedos 9",b:"TA",y:"1994—2000",e:["K8-ZE","KJ-ZEM","2.0 V6","2.3 V6","2.3 V6 Miller"]},{m:"626",b:"GE",y:"1991—1997",e:["FS-DE","FS-ZE","KF-ZE","RF","RF-T"]},{m:"626",b:"GF",y:"1997—2002",e:["FS-DE","FS-ZE","RF","RF-T","WL-T"]},{m:"Capella",b:"GE",y:"1991—1997",e:["FS-DE","FS-ZE","KF-ZE","RF","RF-T"]},{m:"929",b:"HE",y:"1991—1995",e:["JE-ZE","JF-ZE","JE","JF"]}],
+"Nissan":[{m:"Skyline",b:"R32",y:"1989—1994",e:["RB20E","RB20DE","RB20DET","RB25DE","RB26DETT"]},{m:"Skyline",b:"R33",y:"1993—1998",e:["RB20DE","RB25DE","RB25DET","RB26DETT"]},{m:"Skyline",b:"R34",y:"1998—2002",e:["RB20DE","RB25DE","RB25DET","RB26DETT"]},{m:"Skyline",b:"V35",y:"2001—2007",e:["VQ23DE","VQ25DD","VQ30DD","VQ35DE"]},{m:"Skyline",b:"V36",y:"2006—2014",e:["VQ25HR","VQ35HR","VQ37VHR"]},{m:"GT-R",b:"R35",y:"2007—2022",e:["VR38DETT"]},{m:"Fairlady Z",b:"Z32",y:"1989—2000",e:["VG30DE","VG30DETT"]},{m:"Fairlady Z",b:"Z33",y:"2002—2008",e:["VQ35DE"]},{m:"Fairlady Z",b:"Z34",y:"2008—2020",e:["VQ37VHR"]},{m:"Fairlady Z",b:"RZ34",y:"2021—н.в.",e:["VR30DDTT"]},{m:"Silvia",b:"S13",y:"1988—1994",e:["CA18DET","SR20DE","SR20DET"]},{m:"Silvia",b:"S14",y:"1993—1998",e:["SR20DE","SR20DET"]},{m:"Silvia",b:"S15",y:"1999—2002",e:["SR20DE","SR20DET"]},{m:"180SX",b:"RPS13",y:"1991—1998",e:["CA18DET","SR20DE","SR20DET"]},{m:"Laurel",b:"C33",y:"1989—1993",e:["RB20E","RB20DE","RB20DET","RB25DE"]},{m:"Laurel",b:"C34",y:"1993—1997",e:["RB20DE","RB25DE","RB25DET"]},{m:"Laurel",b:"C35",y:"1997—2002",e:["RB20DE","RB25DE","RB25DET"]},{m:"Cedric",b:"Y31",y:"1987—1991",e:["VG20E","VG20ET","VG30E","RB20DE"]},{m:"Cedric",b:"Y32",y:"1991—1995",e:["VG20E","VG20DET","VG30DE","VH41DE"]},{m:"Cedric",b:"Y33",y:"1995—1999",e:["VG20E","VG20DET","VQ25DE","VQ30DE"]},{m:"Cedric",b:"Y34",y:"1999—2004",e:["VQ25DD","VQ30DD","VQ35DE"]},{m:"Gloria",b:"Y31",y:"1987—1991",e:["VG20E","VG20ET","VG30E","RB20DE"]},{m:"Gloria",b:"Y34",y:"1999—2004",e:["VQ25DD","VQ30DD","VQ35DE"]},{m:"Fuga",b:"Y50",y:"2004—2009",e:["VQ25DE","VQ35DE","VQ35HR","VQ37VHR"]},{m:"Fuga",b:"Y51",y:"2009—2020",e:["VQ25HR","VQ37VHR","VK50VE","VK56VD"]},{m:"Elgrand",b:"E51",y:"2002—2010",e:["VQ35DE","VQ25DE","QR25DE"]},{m:"Elgrand",b:"E52",y:"2010—2020",e:["VQ35DE","VQ25DE","QR25DE"]},{m:"Serena",b:"C24",y:"1999—2005",e:["QR20DE","SR20VE","YD25DDTi"]},{m:"Serena",b:"C25",y:"2005—2010",e:["MR20DE","QR25DE","YD25DDTi"]},{m:"Serena",b:"C26",y:"2010—2016",e:["MR20DD","MR20DE"]},{m:"Serena",b:"C27",y:"2016—2022",e:["MR20DD","MR20DE"]},{m:"Note",b:"E11",y:"2004—2012",e:["HR15DE","HR16DE","CR12DE"]},{m:"Note",b:"E12",y:"2012—2020",e:["HR12DE","HR12DDR","HR16DE"]},{m:"Note",b:"E13",y:"2020—н.в.",e:["HR12DE","e-POWER"]},{m:"Tiida",b:"C11",y:"2004—2012",e:["HR15DE","HR16DE"]},{m:"Tiida",b:"C12",y:"2011—2019",e:["HR15DE","HR16DE"]},{m:"Wingroad",b:"Y11",y:"1999—2005",e:["QG13DE","QG15DE","QG18DE"]},{m:"Wingroad",b:"Y12",y:"2005—2015",e:["HR15DE"]},{m:"AD",b:"Y11",y:"1999—2008",e:["QG13DE","QG15DE","QG18DE","YD22DDTi"]},{m:"Sunny",b:"B15",y:"1998—2004",e:["QG13DE","QG15DE","QG18DE","SR18DE"]},{m:"Bluebird",b:"U14",y:"1995—2001",e:["SR18DE","SR20DE","QR20DE","SR20DET"]},{m:"Primera",b:"P10",y:"1990—1996",e:["GA16DE","SR18DE","SR20DE","SR20DET"]},{m:"Primera",b:"P11",y:"1995—2001",e:["GA16DE","SR18DE","SR20DE","SR20VE"]},{m:"Primera",b:"P12",y:"2001—2007",e:["QG16DE","QG18DE","QR20DE","SR20VE","YD22DDTi"]},{m:"Almera",b:"N15",y:"1995—2000",e:["GA13DE","GA15DE","GA16DE","SR20DE"]},{m:"Almera",b:"N16",y:"2000—2006",e:["QG13DE","QG15DE","QG18DE","QR20DE","YD22DDTi"]},{m:"Pulsar",b:"N15",y:"1995—2000",e:["GA13DE","GA15DE","GA16DE","SR20DE"]},{m:"March",b:"K11",y:"1992—2002",e:["CG10DE","CG13DE"]},{m:"March",b:"K12",y:"2002—2010",e:["CR10DE","CR12DE","CR14DE","HR15DE"]},{m:"March",b:"K13",y:"2010—2017",e:["HR12DE","HR12DDR","HR15DE"]},{m:"Cube",b:"Z11",y:"2002—2008",e:["CR14DE","HR15DE","K9K"]},{m:"Cube",b:"Z12",y:"2008—2019",e:["HR15DE"]},{m:"Dayz",b:"B21W",y:"2013—2018",e:["3B20","3B20T"]},{m:"Dayz",b:"B42W",y:"2018—2022",e:["3B20","3B20T"]},{m:"Tino",b:"V10",y:"1998—2003",e:["QG15DE","QG18DE","SR20DE"]},{m:"X-Trail",b:"T30",y:"2000—2007",e:["QR20DE","QR25DE","F9Q"]},{m:"X-Trail",b:"T31",y:"2007—2013",e:["QR20DE","QR25DE","M9R"]},{m:"X-Trail",b:"T32",y:"2013—2021",e:["QR25DE","MR16DDT","R9M"]},{m:"X-Trail",b:"T33",y:"2021—н.в.",e:["PR25DD","KR15DDT","e-POWER"]},{m:"Qashqai",b:"J10",y:"2006—2013",e:["HR16DE","MR20DE","M9R","K9K"]},{m:"Qashqai",b:"J11",y:"2013—2021",e:["HR16DE","MR16DDT","R9M"]},{m:"Juke",b:"F15",y:"2010—2019",e:["HR16DE","MR16DDT","K9K"]},{m:"Murano",b:"Z50",y:"2002—2008",e:["VQ35DE"]},{m:"Murano",b:"Z51",y:"2008—2014",e:["VQ35DE"]},{m:"Pathfinder",b:"R51",y:"2004—2012",e:["VQ40DE","V9X"]},{m:"Pathfinder",b:"R52",y:"2012—2021",e:["VQ35DE","QR25DE"]},{m:"Navara",b:"D40",y:"2004—2015",e:["VQ40DE","YD25DDTi"]},{m:"Leaf",b:"ZE0",y:"2010—2017",e:["Electric 24 kWh","30 kWh"]},{m:"Leaf",b:"ZE1",y:"2017—н.в.",e:["Electric 40 kWh","62 kWh"]}],
+"Mitsubishi":[{m:"Lancer",b:"CS",y:"2000—2007",e:["4G13","4G15","4G18","4G93","4G94","4G63","4G63T"]},{m:"Lancer",b:"CY",y:"2007—2017",e:["4A90","4A91","4A92","4B10","4B11","4B12","4B63"]},{m:"Lancer Evolution",b:"CT9A",y:"2001—2005",e:["4G63T"]},{m:"Lancer Evolution",b:"CZ4A",y:"2007—2016",e:["4B11T"]},{m:"Galant",b:"EA",y:"1996—2002",e:["4G63","4G64","6A12","6A13"]},{m:"Galant",b:"DJ",y:"2003—2012",e:["4G69","4B11","4B12"]},{m:"Eclipse",b:"D3",y:"1994—1999",e:["4G63","4G63T","4G64","6G72"]},{m:"Eclipse",b:"D5",y:"1999—2005",e:["4G63","4G63T","4G64","6G72","6G74"]},{m:"Eclipse Cross",b:"GK",y:"2017—н.в.",e:["4B40","4B41"]},{m:"Outlander",b:"CU",y:"2001—2005",e:["4G63","4G64","4G69","6G74"]},{m:"Outlander",b:"CW",y:"2005—2012",e:["4B11","4B12","6B31"]},{m:"Outlander",b:"GF",y:"2012—2021",e:["4B11","4B12","6B31","4J12"]},{m:"Outlander",b:"GN",y:"2021—н.в.",e:["4B40","4B41"]},{m:"ASX",b:"GA",y:"2010—2020",e:["4A90","4A92","4B10","4B11","4N13"]},{m:"RVR",b:"GA3W",y:"2010—2020",e:["4A90","4A92","4B10","4B11"]},{m:"Pajero",b:"V60",y:"1999—2006",e:["6G74","6G75","4M41"]},{m:"Pajero",b:"V80",y:"2006—2021",e:["6G75","4M41"]},{m:"Pajero Sport",b:"K90",y:"1998—2008",e:["6G72","6G74","4D56","4M41"]},{m:"Pajero Sport",b:"KH",y:"2008—2015",e:["6B31","4D56","4M41"]},{m:"Pajero Sport",b:"KS",y:"2015—н.в.",e:["6B31","4N15"]},{m:"Delica D:5",b:"D:5",y:"2007—2019",e:["4B11","4B12","4N14"]},{m:"Delica D:5",b:"D:5 New",y:"2019—н.в.",e:["4B40","4N15"]},{m:"Colt",b:"CJO",y:"2002—2012",e:["4A90","4A91","4G15","4G18"]},{m:"i-MiEV",b:"HA",y:"2009—2020",e:["Electric"]},{m:"eK",b:"H82",y:"2006—2013",e:["3B20","3B20T"]},{m:"eK",b:"B11A",y:"2013—2019",e:["3B20","3B20T"]},{m:"Minica",b:"H27A",y:"2003—2011",e:["3B20","3B20T"]},{m:"Minicab",b:"DA64",y:"2005—2013",e:["K6A"]},{m:"Minicab",b:"DA17",y:"2013—н.в.",e:["R06A","R06D"]}],
+"Subaru":[{m:"Impreza",b:"GC",y:"1992—2000",e:["EJ15","EJ18","EJ20","EJ20T","EJ20K","EJ207","EJ22"]},{m:"Impreza",b:"GD",y:"2000—2007",e:["EJ15","EJ18","EJ20","EJ20T","EJ205","EJ207","EJ25","EJ255","EJ257"]},{m:"Impreza",b:"GE",y:"2007—2011",e:["EJ15","EJ20","EJ204","EJ25","EJ255","EJ257","EL15"]},{m:"Impreza",b:"GP",y:"2011—2016",e:["FB16","FB20","FA20"]},{m:"Impreza",b:"GT",y:"2016—2023",e:["FB20","FA20","FB20D"]},{m:"WRX",b:"GD",y:"2000—2007",e:["EJ205","EJ207","EJ255","EJ257"]},{m:"WRX",b:"VA",y:"2014—2021",e:["FA20","FA20DIT"]},{m:"WRX",b:"VB",y:"2021—н.в.",e:["FA24"]},{m:"WRX STI",b:"GD",y:"2000—2007",e:["EJ207","EJ257"]},{m:"WRX STI",b:"VA",y:"2014—2021",e:["FA20DIT"]},{m:"Legacy",b:"BC",y:"1989—1994",e:["EJ18","EJ20","EJ20T","EJ22"]},{m:"Legacy",b:"BD",y:"1994—1999",e:["EJ18","EJ20","EJ20T","EJ22","EJ25"]},{m:"Legacy",b:"BE",y:"1999—2003",e:["EJ20","EJ204","EJ208","EJ25","EJ255","EJ30"]},{m:"Legacy",b:"BL",y:"2003—2009",e:["EJ20","EJ204","EJ25","EJ255","EJ257","EZ30","EZ36"]},{m:"Legacy",b:"BM",y:"2009—2014",e:["EJ20","EJ204","EJ25","FB25","EZ36"]},{m:"Legacy",b:"BN",y:"2014—2019",e:["FB25","FA20","FB25D"]},{m:"Legacy",b:"BT",y:"2019—н.в.",e:["FB25","FA24"]},{m:"Outback",b:"BG",y:"1994—1999",e:["EJ20","EJ20T","EJ22","EJ25"]},{m:"Outback",b:"BH",y:"1999—2003",e:["EJ20","EJ204","EJ25","EZ30"]},{m:"Outback",b:"BP",y:"2003—2009",e:["EJ20","EJ204","EJ25","EJ255","EZ30","EZ36"]},{m:"Outback",b:"BR",y:"2009—2014",e:["EJ20","EJ25","EZ36"]},{m:"Outback",b:"BS",y:"2014—2019",e:["FB25","FA20","EZ36"]},{m:"Outback",b:"BT",y:"2019—н.в.",e:["FB25","FA24"]},{m:"Forester",b:"SF",y:"1997—2002",e:["EJ20","EJ20T","EJ204","EJ25"]},{m:"Forester",b:"SG",y:"2002—2008",e:["EJ20","EJ204","EJ25","EJ255"]},{m:"Forester",b:"SH",y:"2008—2012",e:["EJ20","EJ204","EJ25","EJ255","FB20","FB25"]},{m:"Forester",b:"SJ",y:"2012—2018",e:["FB20","FB25","FA20"]},{m:"Forester",b:"SK",y:"2018—2023",e:["FB20","FB25","FA20"]},{m:"XV",b:"GP",y:"2011—2017",e:["FB16","FB20"]},{m:"XV",b:"GT",y:"2017—2023",e:["FB20"]},{m:"Crosstrek",b:"GT",y:"2023—н.в.",e:["FB20","FA24"]},{m:"Levorg",b:"VM",y:"2014—2020",e:["FB16","FB16DIT"]},{m:"Levorg",b:"VN",y:"2020—н.в.",e:["FA24"]},{m:"BRZ",b:"ZC",y:"2012—2020",e:["FA20"]},{m:"BRZ",b:"ZD",y:"2021—н.в.",e:["FA24"]},{m:"WRX S4",b:"VAG",y:"2014—2021",e:["FA20DIT"]},{m:"Exiga",b:"YA",y:"2008—2018",e:["EJ20","EJ204","FB25"]},{m:"Pleo",b:"RA",y:"1998—2010",e:["EN07"]},{m:"Stella",b:"RN",y:"2006—2011",e:["EN07"]},{m:"Sambar",b:"TW",y:"1999—2012",e:["EN07"]},{m:"Sambar",b:"TW New",y:"2012—н.в.",e:["EN07"]}],
+"Suzuki":[{m:"Swift",b:"ZC11S",y:"2004—2010",e:["M13A","M15A","M16A"]},{m:"Swift",b:"ZC72S",y:"2010—2017",e:["K12B","K14B"]},{m:"Swift",b:"ZC83S",y:"2017—2023",e:["K12C","K14C"]},{m:"Swift",b:"ZC93S",y:"2023—н.в.",e:["K12C"]},{m:"Swift Sport",b:"ZC31S",y:"2005—2010",e:["M16A"]},{m:"Swift Sport",b:"ZC32S",y:"2011—2017",e:["K14C"]},{m:"Swift Sport",b:"ZC33S",y:"2017—2023",e:["K14C"]},{m:"Ignis",b:"MF",y:"2000—2006",e:["M13A","M15A"]},{m:"Ignis",b:"HT51S",y:"2016—н.в.",e:["K12C"]},{m:"Alto",b:"HA24",y:"2004—2009",e:["K6A"]},{m:"Alto",b:"HA25",y:"2009—2014",e:["R06A","R06D"]},{m:"Alto",b:"HA36",y:"2014—2022",e:["R06A","R06D"]},{m:"Alto",b:"HA37",y:"2022—н.в.",e:["R06A","R06D"]},{m:"Alto Lapin",b:"HE22",y:"2008—2015",e:["R06A","R06D"]},{m:"Alto Lapin",b:"HE33",y:"2015—2022",e:["R06A","R06D"]},{m:"Wagon R",b:"MH",y:"2003—2008",e:["K6A","K10A"]},{m:"Wagon R",b:"MH23",y:"2008—2012",e:["K6A","K10B"]},{m:"Wagon R",b:"MH34",y:"2012—2017",e:["R06A","K10B"]},{m:"Wagon R",b:"MH44",y:"2017—2022",e:["R06A","R06D"]},{m:"Wagon R",b:"MH55",y:"2022—н.в.",e:["R06A","R06D"]},{m:"Spacia",b:"MK",y:"2012—2017",e:["R06A","R06D"]},{m:"Spacia",b:"MK32",y:"2017—2023",e:["R06A","R06D"]},{m:"Spacia",b:"MK53",y:"2023—н.в.",e:["R06A","R06D"]},{m:"Hustler",b:"MR31",y:"2014—2020",e:["R06A","R06D"]},{m:"Hustler",b:"MR41",y:"2020—2023",e:["R06A","R06D"]},{m:"Hustler",b:"MR51",y:"2023—н.в.",e:["R06A","R06D"]},{m:"Jimny",b:"JA",y:"1998—2018",e:["K6A","M13A"]},{m:"Jimny",b:"JB",y:"2018—н.в.",e:["R06A","K15B"]},{m:"Jimny Sierra",b:"JB",y:"2018—н.в.",e:["K15B"]},{m:"Escudo",b:"TA",y:"1990—1997",e:["G16A","H20A","H25A"]},{m:"Escudo",b:"TD",y:"1997—2005",e:["H20A","H25A","H27A"]},{m:"Escudo",b:"TDA",y:"2015—н.в.",e:["M16A"]},{m:"Grand Vitara",b:"JT",y:"1998—2005",e:["H20A","H25A","H27A"]},{m:"Grand Vitara",b:"JT Facelift",y:"2005—2015",e:["J20A","H27A"]},{m:"Vitara",b:"LY",y:"2015—н.в.",e:["M16A","K14C"]},{m:"S-Cross",b:"JY",y:"2013—2021",e:["M16A","K14C","D16A"]},{m:"SX4",b:"GY",y:"2006—2013",e:["M16A","J20A","D16A"]},{m:"Solio",b:"MA15",y:"2005—2010",e:["M13A","M15A"]},{m:"Solio",b:"MA26",y:"2010—2015",e:["K12B","K14B"]},{m:"Solio",b:"MA36",y:"2015—2020",e:["K12C","K14C"]},{m:"Solio",b:"MA46",y:"2020—н.в.",e:["K12C","K14C"]},{m:"Every",b:"DA64",y:"2005—2013",e:["K6A"]},{m:"Every",b:"DA17",y:"2013—н.в.",e:["R06A","R06D"]},{m:"Carry",b:"DA64",y:"2005—2013",e:["K6A"]},{m:"Carry",b:"DA16",y:"2013—н.в.",e:["R06A","R06D"]}],
+"Kia":[{m:"Picanto",b:"SA",y:"2004—2011",e:["G4HE","G4HG"]},{m:"Picanto",b:"TA",y:"2011—2017",e:["G4LA","G4LC"]},{m:"Picanto",b:"JA",y:"2017—2023",e:["G4LA","G4LC","G3LD"]},{m:"Rio",b:"DC",y:"2000—2005",e:["G4EE","G4ED"]},{m:"Rio",b:"UB",y:"2005—2011",e:["G4EE","G4FC"]},{m:"Rio",b:"UB Facelift",y:"2011—2017",e:["G4FA","G4FC","G4FG"]},{m:"Rio",b:"SC",y:"2017—2023",e:["G4FA","G4FC","G4FG"]},{m:"Ceed",b:"ED",y:"2006—2012",e:["G4FA","G4FC","G4FG","D4FB"]},{m:"Ceed",b:"JD",y:"2012—2018",e:["G4FA","G4FC","G4FG","G4FJ","D4FB"]},{m:"Ceed",b:"CD",y:"2018—2023",e:["G4FA","G4FC","G4FG","G4FJ","D4FB"]},{m:"Forte",b:"TD",y:"2008—2012",e:["G4FC","G4FG"]},{m:"Forte",b:"YD",y:"2012—2018",e:["G4FA","G4FC","G4FG","G4FJ"]},{m:"Forte",b:"BD",y:"2018—2023",e:["G4FA","G4FC","G4FG","G4FJ"]},{m:"Optima",b:"MG",y:"2000—2005",e:["G4JP","G4GC","2.7 V6"]},{m:"Optima",b:"TF",y:"2010—2015",e:["G4KD","G4KE","G4KH"]},{m:"Optima",b:"JF",y:"2015—2020",e:["G4KD","G4KE","G4KH","G4KJ"]},{m:"K5",b:"DL",y:"2020—н.в.",e:["G4KN"]},{m:"Sorento",b:"BL",y:"2002—2009",e:["G4KE","D4CB","D4HA"]},{m:"Sorento",b:"XM",y:"2009—2014",e:["G4KE","D4HB"]},{m:"Sorento",b:"UM",y:"2014—2020",e:["G4KE","D4HB","G6DP"]},{m:"Sorento",b:"MQ4",y:"2020—н.в.",e:["G4KN","D4HA"]},{m:"Sportage",b:"JE",y:"2004—2010",e:["G4GC","D4EA"]},{m:"Sportage",b:"SL",y:"2010—2015",e:["G4KD","D4HA"]},{m:"Sportage",b:"QL",y:"2015—2021",e:["G4KD","G4FJ","D4HA"]},{m:"Sportage",b:"NQ5",y:"2021—н.в.",e:["G4KN","D4HA"]},{m:"Carnival",b:"VQ",y:"2006—2014",e:["G6BA","D4CB"]},{m:"Carnival",b:"YP",y:"2014—2020",e:["G6DP","D4HB"]},{m:"Carnival",b:"KA4",y:"2020—н.в.",e:["G6DP","D4HB"]},{m:"Niro",b:"DE",y:"2016—2022",e:["G4LE","D4LD"]},{m:"Niro",b:"SG2",y:"2022—н.в.",e:["G4LE","D4LD"]},{m:"EV6",b:"CV",y:"2021—н.в.",e:["Electric"]},{m:"Ray",b:"TA",y:"2011—2022",e:["G4LC"]},{m:"Stonic",b:"YB",y:"2017—н.в.",e:["G4FA","G4FC","D4FB"]},{m:"XCeed",b:"CD",y:"2019—н.в.",e:["G4FA","G4FC","G4FJ","D4FB"]},{m:"Telluride",b:"ON",y:"2019—н.в.",e:["G6DP"]},{m:"Seltos",b:"SP",y:"2019—н.в.",e:["G4FA","G4FC","G4FG","D4FB"]},{m:"K8",b:"GL3",y:"2021—н.в.",e:["G6DP","L4BP"]},{m:"K9",b:"VI",y:"2012—2018",e:["G6DP","G8BJ"]},{m:"K9",b:"RG",y:"2018—н.в.",e:["G6DP","G8BJ"]},{m:"Mohave",b:"HM",y:"2008—2019",e:["D4CB","G6DP"]},{m:"Bongo",b:"K2500",y:"2004—2016",e:["D4CB","D4DB"]},{m:"Bongo",b:"K2700",y:"2016—н.в.",e:["D4CB"]}],
+"Hyundai":[{m:"Solaris",b:"FB",y:"2010—2017",e:["G4FA","G4FC"]},{m:"Solaris",b:"H2",y:"2017—2022",e:["G4FA","G4FC"]},{m:"Accent",b:"LC",y:"1994—2000",e:["G4EH","G4EK"]},{m:"Accent",b:"MC",y:"2005—2010",e:["G4EE","G4ED"]},{m:"Accent",b:"RB",y:"2010—2017",e:["G4FA","G4FC"]},{m:"Accent",b:"HC",y:"2017—2023",e:["G4FA","G4FC"]},{m:"Elantra",b:"XD",y:"2000—2006",e:["G4ED","G4GC"]},{m:"Elantra",b:"HD",y:"2006—2010",e:["G4FC","G4GC"]},{m:"Elantra",b:"MD",y:"2010—2015",e:["G4FA","G4FC","G4FG"]},{m:"Elantra",b:"AD",y:"2015—2020",e:["G4FA","G4FC","G4FG","G4FJ"]},{m:"Elantra",b:"CN7",y:"2020—н.в.",e:["G4FL","G4KN","G4FJ"]},{m:"i30",b:"FD",y:"2007—2012",e:["G4FA","G4FC","G4FG","D4FB"]},{m:"i30",b:"GD",y:"2012—2017",e:["G4FA","G4FC","G4FG","G4FJ","D4FB"]},{m:"i30",b:"PD",y:"2017—2023",e:["G4FA","G4FC","G4FG","G4FJ","D4FB"]},{m:"i30 N",b:"PD",y:"2017—н.в.",e:["G4KH"]},{m:"Veloster",b:"FS",y:"2011—2017",e:["G4FC","G4FG","G4FJ"]},{m:"Veloster",b:"JS",y:"2018—2023",e:["G4FG","G4FJ","G4KH"]},{m:"Sonata",b:"EF",y:"1998—2004",e:["G4JP","G6BA"]},{m:"Sonata",b:"NF",y:"2004—2010",e:["G4JP","G4KE","G6BA"]},{m:"Sonata",b:"YF",y:"2010—2014",e:["G4KD","G4KE","G6DI"]},{m:"Sonata",b:"LF",y:"2014—2019",e:["G4KD","G4KE","G4KJ","G6DP"]},{m:"Sonata",b:"DN8",y:"2019—2023",e:["G4KN","G4KH","G6DP"]},{m:"Sonata",b:"DN8 Facelift",y:"2023—н.в.",e:["G4KN","G4KH"]},{m:"Azera",b:"TG",y:"2005—2011",e:["G6EA","G6DA"]},{m:"Azera",b:"HG",y:"2011—2017",e:["G6DP","G6DJ"]},{m:"Azera",b:"IG",y:"2017—2022",e:["G6DP","G6DJ"]},{m:"Grandeur",b:"GN7",y:"2022—н.в.",e:["L4BP"]},{m:"Genesis",b:"BH",y:"2008—2014",e:["G6DP","G6DJ","G8BJ"]},{m:"Genesis",b:"DH",y:"2014—2016",e:["G6DP","G8BJ"]},{m:"G70",b:"IK",y:"2017—2023",e:["G4KH","G6DP"]},{m:"G80",b:"DH",y:"2016—2020",e:["G6DP","G8BJ"]},{m:"G80",b:"RG3",y:"2020—н.в.",e:["G6DP","G8BP"]},{m:"G90",b:"HI",y:"2016—2022",e:["G6DP","G8BJ"]},{m:"G90",b:"RS4",y:"2022—н.в.",e:["G6DP","G8BP"]},{m:"GV60",b:"JW",y:"2021—н.в.",e:["Electric"]},{m:"GV70",b:"JK",y:"2020—н.в.",e:["G4KH","G6DP"]},{m:"GV80",b:"JX",y:"2020—н.в.",e:["G4KH","G6DP"]},{m:"Tucson",b:"JM",y:"2004—2010",e:["G4GC","D4EA"]},{m:"Tucson",b:"LM",y:"2010—2015",e:["G4KD","G4KE","D4HA"]},{m:"Tucson",b:"TL",y:"2015—2020",e:["G4KD","G4FJ","D4HA"]},{m:"Tucson",b:"NX4",y:"2020—н.в.",e:["G4KN","D4HA"]},{m:"Santa Fe",b:"SM",y:"2000—2006",e:["G4JP","G6BA","D4EA"]},{m:"Santa Fe",b:"CM",y:"2006—2012",e:["G4KE","D4HB"]},{m:"Santa Fe",b:"DM",y:"2012—2018",e:["G4KE","D4HB","G6DP"]},{m:"Santa Fe",b:"TM",y:"2018—2023",e:["G4KE","D4HB","G6DP"]},{m:"Santa Fe",b:"MX5",y:"2023—н.в.",e:["G4KN","D4HA"]},{m:"Palisade",b:"LX3",y:"2018—н.в.",e:["G6DP","L4BP"]},{m:"Venue",b:"QX",y:"2019—н.в.",e:["G4FA","G4FC"]},{m:"Bayon",b:"BC3",y:"2021—н.в.",e:["G4FA","G4FC","G4FJ"]},{m:"Creta",b:"OS",y:"2016—2021",e:["G4FA","G4FC","G4FG","D4FB"]},{m:"Creta",b:"SU2",y:"2021—н.в.",e:["G4FA","G4FC","G4FG","D4FB"]},{m:"ix35",b:"LM",y:"2010—2015",e:["G4KD","G4KE","D4HA"]},{m:"i10",b:"PA",y:"2007—2013",e:["G4HG"]},{m:"i10",b:"IA",y:"2013—2019",e:["G3LA","G4LA"]},{m:"i10",b:"AI3",y:"2019—н.в.",e:["G3LA","G4LA"]},{m:"i20",b:"PB",y:"2008—2014",e:["G4FA","G4FC","D4FB"]},{m:"i20",b:"GB",y:"2014—2020",e:["G4FA","G4FC","G4FG","D4FB"]},{m:"i20",b:"BC3",y:"2020—н.в.",e:["G4FA","G4FC","G4FJ","D4FB"]},{m:"i20 N",b:"BC3",y:"2021—н.в.",e:["G4FG"]},{m:"Kona",b:"OS",y:"2017—2023",e:["G4FA","G4FC","G4FJ","D4FB"]},{m:"Kona",b:"OS2",y:"2023—н.в.",e:["G4FA","G4FC"]},{m:"Nexo",b:"FE",y:"2018—н.в.",e:["Hydrogen"]},{m:"Ioniq",b:"AE",y:"2016—2022",e:["G4LE","D4LD","Electric"]},{m:"Ioniq 5",b:"NE",y:"2021—н.в.",e:["Electric"]},{m:"Ioniq 6",b:"CE",y:"2022—н.в.",e:["Electric"]},{m:"Starex",b:"TQ",y:"1997—2007",e:["D4BF","D4CB"]},{m:"H-1",b:"TQ",y:"2007—2018",e:["D4CB"]},{m:"Staria",b:"US4",y:"2021—н.в.",e:["D4CB","L4BP"]},{m:"Porter",b:"H100",y:"1996—2004",e:["D4BA","D4BF"]},{m:"Porter",b:"H100 Facelift",y:"2004—2014",e:["D4CB"]},{m:"Porter",b:"H100 New",y:"2014—н.в.",e:["D4CB"]},{m:"Getz",b:"TB",y:"2002—2011",e:["G4EE","G4ED","D3EA"]},{m:"Coupe",b:"RD",y:"1996—2001",e:["G4BP","G4GR"]},{m:"Coupe",b:"GK",y:"2001—2008",e:["G4GC","G6BA"]},{m:"Genesis Coupe",b:"BK",y:"2008—2016",e:["G4KC","G6DP"]},{m:"Lantra",b:"J2",y:"1995—2000",e:["G4GM","G4GR"]},{m:"Lantra",b:"J3",y:"2000—2006",e:["G4ED","G4GC"]},{m:"i40",b:"VF",y:"2011—2019",e:["G4FD","G4NC","D4FB"]},{m:"Trajet",b:"FO",y:"1999—2008",e:["G4JP","G4JS","D4EA"]}],
+"BMW":[{m:"3 Series",b:"E30",y:"1982—1994",e:["M10","M20","M40","M42"]},{m:"3 Series",b:"E36",y:"1990—1999",e:["M40","M42","M43","M44","M50","M52"]},{m:"3 Series",b:"E46",y:"1998—2006",e:["M43","M52","M54","N42","N46","N52"]},{m:"3 Series",b:"E90",y:"2005—2012",e:["N43","N45","N46","N52","N53","N54"]},{m:"3 Series",b:"F30",y:"2012—2019",e:["N13","N20","N26","B38","B48","N55"]},{m:"3 Series",b:"G20",y:"2019—н.в.",e:["B38","B48","B58"]},{m:"5 Series",b:"E34",y:"1988—1996",e:["M20","M30","M40","M50"]},{m:"5 Series",b:"E39",y:"1995—2003",e:["M52","M54","M62"]},{m:"5 Series",b:"E60",y:"2003—2010",e:["N43","N46","N52","N53","N54","N62","N63"]},{m:"5 Series",b:"F10",y:"2010—2016",e:["N13","N20","N26","N52","N53","N55","N63"]},{m:"5 Series",b:"G30",y:"2016—2023",e:["B38","B48","B57","B58","N63"]},{m:"5 Series",b:"G60",y:"2023—н.в.",e:["B48","B58","B57"]},{m:"7 Series",b:"E32",y:"1986—1994",e:["M30","M60"]},{m:"7 Series",b:"E38",y:"1994—2001",e:["M52","M62","M73"]},{m:"7 Series",b:"E65",y:"2001—2008",e:["N52","N62","N73"]},{m:"7 Series",b:"F01",y:"2008—2015",e:["N52","N55","N63","N74"]},{m:"7 Series",b:"G11",y:"2015—2022",e:["B38","B48","B57","B58","N63"]},{m:"7 Series",b:"G70",y:"2022—н.в.",e:["B48","B58","B57","N63"]},{m:"X3",b:"E83",y:"2003—2010",e:["N46","N52","M54","N55"]},{m:"X3",b:"F25",y:"2010—2017",e:["N20","N26","N55","B47","B48","B57"]},{m:"X3",b:"G01",y:"2017—н.в.",e:["B46","B48","B57","B58","S58"]},{m:"X5",b:"E53",y:"1999—2006",e:["M62","N62","M54"]},{m:"X5",b:"E70",y:"2006—2013",e:["N52","N55","N63","M57"]},{m:"X5",b:"F15",y:"2013—2018",e:["N20","N55","N63","B57"]},{m:"X5",b:"G05",y:"2018—н.в.",e:["B48","B58","B57","N63","S63"]},{m:"X7",b:"G07",y:"2018—н.в.",e:["B48","B58","B57","N63","S63"]},{m:"X1",b:"E84",y:"2009—2015",e:["N46","N20","N55"]},{m:"X1",b:"F48",y:"2015—2022",e:["B38","B48","B47"]},{m:"X1",b:"U11",y:"2022—н.в.",e:["B38","B48","B47"]},{m:"X6",b:"E71",y:"2008—2014",e:["N55","N63","M57"]},{m:"X6",b:"F16",y:"2014—2019",e:["N55","N63","B57"]},{m:"X6",b:"G06",y:"2019—н.в.",e:["B48","B58","B57","N63","S63"]},{m:"Z3",b:"E36",y:"1995—2002",e:["M43","M44","M52","M54"]},{m:"Z4",b:"E85",y:"2002—2008",e:["M54","N52","N54"]},{m:"Z4",b:"E89",y:"2009—2016",e:["N52","N54","N55","S65"]},{m:"Z4",b:"G29",y:"2018—н.в.",e:["B48","B58","S58"]},{m:"1 Series",b:"E81",y:"2004—2011",e:["N43","N45","N46","N52","N54"]},{m:"1 Series",b:"F20",y:"2011—2019",e:["N13","N20","N26","B38","B48","B58"]},{m:"1 Series",b:"F40",y:"2019—н.в.",e:["B38","B48","B46","B58","S58"]},{m:"2 Series",b:"F22",y:"2014—2021",e:["N13","N20","N26","B38","B48","B58","S55"]},{m:"2 Series",b:"G42",y:"2021—н.в.",e:["B48","B58","S58"]},{m:"4 Series",b:"F32",y:"2013—2020",e:["N20","N26","N55","B47","B48","B57","B58","S55"]},{m:"4 Series",b:"G22",y:"2020—н.в.",e:["B48","B58","B57","S58"]},{m:"M3",b:"E30",y:"1985—1991",e:["S14"]},{m:"M3",b:"E36",y:"1992—1999",e:["S50","S52"]},{m:"M3",b:"E46",y:"2000—2006",e:["S54"]},{m:"M3",b:"E90",y:"2007—2013",e:["S65"]},{m:"M3",b:"F80",y:"2014—2018",e:["S55"]},{m:"M3",b:"G80",y:"2020—н.в.",e:["S58"]},{m:"M5",b:"E28",y:"1984—1988",e:["S38"]},{m:"M5",b:"E34",y:"1988—1995",e:["S38"]},{m:"M5",b:"E39",y:"1998—2003",e:["S62"]},{m:"M5",b:"E60",y:"2005—2010",e:["S85"]},{m:"M5",b:"F10",y:"2011—2016",e:["S63"]},{m:"M5",b:"F90",y:"2017—2023",e:["S63"]},{m:"M5",b:"G90",y:"2023—н.в.",e:["S63"]},{m:"i3",b:"I01",y:"2013—2022",e:["Electric"]},{m:"i4",b:"G26",y:"2021—н.в.",e:["Electric"]},{m:"iX",b:"I20",y:"2021—н.в.",e:["Electric"]},{m:"iX3",b:"G08",y:"2020—н.в.",e:["Electric"]},{m:"i7",b:"G70",y:"2022—н.в.",e:["Electric"]},{m:"iX1",b:"U11",y:"2022—н.в.",e:["Electric"]},{m:"iX2",b:"U10",y:"2023—н.в.",e:["Electric"]}],
+"Mercedes-Benz":[{m:"C-Class",b:"W202",y:"1993—2000",e:["M111","M104"]},{m:"C-Class",b:"W203",y:"2000—2007",e:["M111","M112","M113","OM611","OM646"]},{m:"C-Class",b:"W204",y:"2007—2014",e:["M271","M272","M276","OM651"]},{m:"C-Class",b:"W205",y:"2014—2021",e:["M274","M276","M264","M256","OM651","OM654"]},{m:"C-Class",b:"W206",y:"2021—н.в.",e:["M254","M256","OM654"]},{m:"E-Class",b:"W124",y:"1984—1997",e:["M102","M103","M104","M111","OM601","OM602","OM603"]},{m:"E-Class",b:"W210",y:"1995—2002",e:["M111","M112","M113","OM604","OM605","OM606"]},{m:"E-Class",b:"W211",y:"2002—2009",e:["M111","M112","M113","M272","M273","OM646","OM648"]},{m:"E-Class",b:"W212",y:"2009—2016",e:["M271","M272","M276","M157","OM651"]},{m:"E-Class",b:"W213",y:"2016—2023",e:["M264","M276","M256","M177","OM654"]},{m:"E-Class",b:"W214",y:"2023—н.в.",e:["M254","M256","OM654"]},{m:"S-Class",b:"W126",y:"1979—1991",e:["M103","M116","M117"]},{m:"S-Class",b:"W140",y:"1991—1998",e:["M104","M119","M120","OM603","OM606"]},{m:"S-Class",b:"W220",y:"1998—2005",e:["M112","M113","M137","OM613","OM628"]},{m:"S-Class",b:"W221",y:"2005—2013",e:["M272","M273","M157","M278","OM642","OM651"]},{m:"S-Class",b:"W222",y:"2013—2020",e:["M276","M278","M157","M177","OM642","OM656"]},{m:"S-Class",b:"W223",y:"2020—н.в.",e:["M256","M177","OM656"]},{m:"A-Class",b:"W168",y:"1997—2004",e:["M166"]},{m:"A-Class",b:"W169",y:"2004—2012",e:["M266","OM640"]},{m:"A-Class",b:"W176",y:"2012—2018",e:["M270","M260","OM607"]},{m:"A-Class",b:"W177",y:"2018—н.в.",e:["M282","M260","OM608"]},{m:"B-Class",b:"W245",y:"2005—2011",e:["M266","OM640"]},{m:"B-Class",b:"W246",y:"2011—2018",e:["M270","OM607"]},{m:"B-Class",b:"W247",y:"2018—н.в.",e:["M282","M260","OM608"]},{m:"CLA",b:"C117",y:"2013—2019",e:["M270","M260","OM607"]},{m:"CLA",b:"C118",y:"2019—н.в.",e:["M282","M260","OM608"]},{m:"CLS",b:"C219",y:"2004—2010",e:["M272","M273","M156","OM642"]},{m:"CLS",b:"C218",y:"2010—2018",e:["M276","M157","M278","OM642"]},{m:"CLS",b:"C257",y:"2018—н.в.",e:["M256","M177","OM656"]},{m:"GLA",b:"X156",y:"2013—2020",e:["M270","M260","OM607"]},{m:"GLA",b:"H247",y:"2020—н.в.",e:["M282","M260","OM608"]},{m:"GLB",b:"X247",y:"2019—н.в.",e:["M282","M260","OM608"]},{m:"GLC",b:"X253",y:"2015—2022",e:["M274","M264","M256","OM651","OM654"]},{m:"GLC",b:"X254",y:"2022—н.в.",e:["M254","M256","OM654"]},{m:"GLE",b:"W166",y:"2011—2018",e:["M276","M157","M278","OM642","OM656"]},{m:"GLE",b:"W167",y:"2018—н.в.",e:["M256","M177","OM656"]},{m:"GLS",b:"X166",y:"2012—2019",e:["M276","M278","M157","OM642"]},{m:"GLS",b:"X167",y:"2019—н.в.",e:["M256","M177","OM656"]},{m:"G-Class",b:"W463",y:"1990—2018",e:["M104","M111","M113","M119","M273","M157","OM603","OM606","OM648"]},{m:"G-Class",b:"W463A",y:"2018—н.в.",e:["M177","M176","OM656"]},{m:"SL",b:"R107",y:"1971—1989",e:["M110","M116","M117"]},{m:"SL",b:"R129",y:"1989—2001",e:["M104","M119","M120","OM606"]},{m:"SL",b:"R230",y:"2001—2011",e:["M112","M113","M137","M156","M275","OM648"]},{m:"SL",b:"R231",y:"2012—2020",e:["M276","M157","M278","M177"]},{m:"SL",b:"R232",y:"2021—н.в.",e:["M177","M176"]},{m:"SLK",b:"R170",y:"1996—2004",e:["M111"]},{m:"SLK",b:"R171",y:"2004—2011",e:["M271","M112","M113"]},{m:"SLK",b:"R172",y:"2011—2016",e:["M271","M276","M157"]},{m:"SLC",b:"R172",y:"2016—2020",e:["M274","M276"]}],
+"Audi":[{m:"80",b:"B1",y:"1972—1978",e:["1.3","1.5","1.6"]},{m:"80",b:"B2",y:"1978—1986",e:["1.3","1.6","1.8","1.9","2.0","2.1","2.2","1.6 D","1.6 TD"]},{m:"80 Quattro",b:"B2",y:"1983—1986",e:["2.0","2.1","2.2"]},{m:"80",b:"B3",y:"1986—1991",e:["1.4","1.6","1.8","2.0","2.3","1.6 D","1.9 D","1.6 TD"]},{m:"80 Quattro",b:"B3",y:"1986—1991",e:["2.0","2.3"]},{m:"80",b:"B4",y:"1991—1996",e:["1.6","1.8","2.0","2.3","2.6","2.8","1.9 D","1.9 TD"]},{m:"80 Quattro",b:"B4",y:"1991—1996",e:["2.3","2.6","2.8"]},{m:"80 Cabriolet",b:"B4",y:"1991—2000",e:["1.8","2.0","2.6","2.8"]},{m:"80 Avant",b:"B4",y:"1992—1996",e:["1.6","1.8","2.0","2.3","2.6","2.8","1.9 D","1.9 TD"]},{m:"S2",b:"B3",y:"1990—1992",e:["2.2 Turbo"]},{m:"S2",b:"B4",y:"1992—1995",e:["2.2 Turbo"]},{m:"RS2",b:"B4 Avant",y:"1994—1995",e:["2.2 Turbo"]},{m:"Coupe",b:"B2",y:"1980—1988",e:["1.8","2.0","2.1","2.2","2.3"]},{m:"Coupe Quattro",b:"B2",y:"1984—1988",e:["2.1","2.2"]},{m:"Coupe",b:"B3",y:"1988—1996",e:["1.8","2.0","2.3","2.6","2.8"]},{m:"Quattro",b:"B2",y:"1980—1991",e:["2.1","2.2","2.2 Turbo"]},{m:"100",b:"C1",y:"1968—1976",e:["1.8","1.9","2.0"]},{m:"100",b:"C2",y:"1976—1982",e:["1.6","1.9","2.0","2.1","2.2","1.6 D","2.0 D","2.0 TD"]},{m:"100",b:"C3",y:"1982—1991",e:["1.8","2.0","2.2","2.3","2.4","2.6","2.8","2.0 D","2.4 D","2.5 TDI"]},{m:"100 Quattro",b:"C3",y:"1984—1991",e:["2.2","2.3","2.6","2.8"]},{m:"100 Avant",b:"C3",y:"1983—1991",e:["1.8","2.0","2.2","2.3","2.4","2.6","2.8","2.0 D","2.4 D","2.5 TDI"]},{m:"100",b:"C4",y:"1990—1994",e:["2.0","2.3","2.4","2.6","2.8","4.2 V8","2.5 TDI","2.4 D"]},{m:"100 Quattro",b:"C4",y:"1990—1994",e:["2.6","2.8","4.2 V8"]},{m:"100 Avant",b:"C4",y:"1991—1994",e:["2.0","2.3","2.4","2.6","2.8","4.2 V8","2.5 TDI"]},{m:"S4",b:"C4",y:"1991—1994",e:["2.2 Turbo","2.6","2.8","4.2 V8"]},{m:"A6",b:"C4",y:"1994—1997",e:["1.8","2.0","2.3","2.4","2.6","2.8","4.2 V8","1.9 TDI","2.5 TDI"]},{m:"A6 Quattro",b:"C4",y:"1994—1997",e:["2.6","2.8","4.2 V8"]},{m:"A6 Avant",b:"C4",y:"1994—1997",e:["1.8","2.0","2.3","2.4","2.6","2.8","4.2 V8","1.9 TDI","2.5 TDI"]},{m:"S6",b:"C4",y:"1994—1997",e:["2.2 Turbo","2.6","2.8","4.2 V8"]},{m:"A1",b:"8X",y:"2010—2018",e:["CFNA","CAXA","CAVE","CTHE"]},{m:"A1",b:"GB",y:"2018—н.в.",e:["DFGA","DFYA","DTJA"]},{m:"A1 Sportback",b:"8X",y:"2011—2018",e:["CFNA","CAXA","CAVE","CTHE"]},{m:"A1 Sportback",b:"GB",y:"2018—н.в.",e:["DFGA","DFYA","DTJA"]},{m:"A2",b:"8Z",y:"1999—2005",e:["ALD","ANY","AMF"]},{m:"A3",b:"8L",y:"1996—2003",e:["AEH","AGN","AGU","AUM","AXP","ATD","ASZ"]},{m:"A3",b:"8P",y:"2003—2012",e:["BSE","BZB","BWA","CAVB","CAXA","CCZA","CAYC","CFHC"]},{m:"A3",b:"8V",y:"2012—2020",e:["CJZA","CJZB","CJSA","CJXB","CHHB","CZDA","CZEA","CZPB"]},{m:"A3",b:"8Y",y:"2020—н.в.",e:["DPCA","DFGA","DFYA","DTJA","DTJB"]},{m:"A3 Sportback",b:"8P",y:"2004—2013",e:["BSE","BZB","BWA","CAVB","CAXA","CCZA"]},{m:"A3 Sportback",b:"8V",y:"2013—2020",e:["CJZA","CJZB","CJSA","CJXB","CHHB","CZDA","CZEA"]},{m:"A3 Sportback",b:"8Y",y:"2020—н.в.",e:["DPCA","DFGA","DFYA"]},{m:"A3 Cabriolet",b:"8P",y:"2008—2013",e:["BZB","CCZA","CAXA"]},{m:"A3 Cabriolet",b:"8V",y:"2014—2020",e:["CJSA","CJXB","CZEA"]},{m:"S3",b:"8L",y:"1999—2003",e:["AMK","APY","AUL"]},{m:"S3",b:"8P",y:"2006—2012",e:["BHZ","BWA","CDL"]},{m:"S3",b:"8V",y:"2013—2020",e:["CJXG","CJXF","DLRA"]},{m:"S3",b:"8Y",y:"2020—н.в.",e:["DNUA","DNFB"]},{m:"RS3",b:"8P",y:"2011—2012",e:["CEPA","CEPB"]},{m:"RS3",b:"8V",y:"2015—2020",e:["CZGA","CZDB"]},{m:"RS3",b:"8Y",y:"2021—н.в.",e:["DPUA","DPUB"]},{m:"A4",b:"B5",y:"1994—2001",e:["AEB","AEL","ALT","ALZ","AVF","AWM","AUF","AKE","ASN"]},{m:"A4",b:"B6",y:"2000—2004",e:["ALT","AVF","AVK","BDG","BDW","BBX","BFB","BEX","BKW"]},{m:"A4",b:"B7",y:"2004—2008",e:["BFB","BUL","BGB","BWE","BDW","BKH","BHF","BPJ","BBK"]},{m:"A4",b:"B8",y:"2007—2015",e:["CDHA","CDHB","CDNC","CAEB","CALB","CDYA","CDYC","CJEB","CMBA","CJCD"]},{m:"A4",b:"B9",y:"2015—2023",e:["CYRB","CYRC","CVNA","CYPA","CZPB","DETA","DLBA","DKNA","DKTB"]},{m:"A4 Avant",b:"B5",y:"1996—2001",e:["AEB","AEL","ALT","ALZ","AVF","AWM"]},{m:"A4 Avant",b:"B6",y:"2001—2004",e:["ALT","AVF","AVK","BDG","BDW"]},{m:"A4 Avant",b:"B7",y:"2004—2008",e:["BFB","BUL","BGB","BWE","BDW","BKH"]},{m:"A4 Avant",b:"B8",y:"2008—2015",e:["CDHA","CDHB","CDNC","CAEB","CALB","CDYA","CDYC"]},{m:"A4 Avant",b:"B9",y:"2015—2023",e:["CYRB","CYRC","CVNA","CYPA","CZPB","DETA"]},{m:"A4 allroad",b:"B8",y:"2009—2015",e:["CDNC","CAEB","CDYA","CDYC"]},{m:"A4 allroad",b:"B9",y:"2016—н.в.",e:["CYRB","CYRC","CVNA","DETA"]},{m:"S4",b:"B5",y:"1997—2002",e:["AGB","ASZ"]},{m:"S4",b:"B6",y:"2003—2005",e:["BBK"]},{m:"S4",b:"B7",y:"2005—2008",e:["BBK"]},{m:"S4",b:"B8",y:"2009—2015",e:["CAKA","CGXC","CGWC"]},{m:"S4",b:"B9",y:"2016—н.в.",e:["CWGD","CWGE","DLZA"]},{m:"S4 Avant",b:"B5",y:"1998—2002",e:["AGB","ASZ"]},{m:"S4 Avant",b:"B6",y:"2003—2005",e:["BBK"]},{m:"S4 Avant",b:"B7",y:"2005—2008",e:["BBK"]},{m:"S4 Avant",b:"B8",y:"2009—2015",e:["CAKA","CGXC"]},{m:"S4 Avant",b:"B9",y:"2016—н.в.",e:["CWGD","CWGE","DLZA"]},{m:"RS4",b:"B5",y:"2000—2001",e:["AZR","ASZ"]},{m:"RS4",b:"B7",y:"2006—2008",e:["BNS"]},{m:"RS4",b:"B8",y:"2012—2015",e:["CDN","CDNC"]},{m:"RS4",b:"B9",y:"2017—н.в.",e:["DECA","DECB"]},{m:"RS4 Avant",b:"B7",y:"2006—2008",e:["BNS"]},{m:"RS4 Avant",b:"B8",y:"2012—2015",e:["CDN","CDNC"]},{m:"RS4 Avant",b:"B9",y:"2017—н.в.",e:["DECA","DECB"]},{m:"A5",b:"8T",y:"2007—2016",e:["CDNB","CDNC","CAEB","CALB","CDYA","CDYC","CAGA","CAGB","CAHA"]},{m:"A5",b:"F5",y:"2016—2023",e:["CYRB","CYRC","CVNA","CYPA","CZPB","DETA","DTJA","DTJB"]},{m:"A5 Sportback",b:"8T",y:"2009—2016",e:["CDNB","CDNC","CAEB","CALB","CDYA","CDYC","CAGA","CAGB"]},{m:"A5 Sportback",b:"F5",y:"2016—2023",e:["CYRB","CYRC","CVNA","CYPA","CZPB","DETA"]},{m:"A5 Cabriolet",b:"8T",y:"2009—2016",e:["CDNB","CDNC","CAEB","CALB","CDYA","CDYC"]},{m:"A5 Cabriolet",b:"F5",y:"2017—2023",e:["CYRB","CYRC","CVNA","CYPA","CZPB"]},{m:"S5",b:"8T",y:"2009—2016",e:["CAKA","CGXC","CGWC","CDNC"]},{m:"S5",b:"F5",y:"2016—2023",e:["CWGD","CWGE","DLZA"]},{m:"S5 Sportback",b:"8T",y:"2010—2016",e:["CAKA","CGXC"]},{m:"S5 Sportback",b:"F5",y:"2017—2023",e:["CWGD","CWGE"]},{m:"S5 Cabriolet",b:"8T",y:"2010—2016",e:["CAKA","CGXC"]},{m:"S5 Cabriolet",b:"F5",y:"2017—2023",e:["CWGD","CWGE"]},{m:"RS5",b:"8T",y:"2010—2016",e:["CDN","CDNC"]},{m:"RS5",b:"F5",y:"2017—2023",e:["DECA","DECB"]},{m:"RS5 Sportback",b:"F5",y:"2018—2023",e:["DECA","DECB"]},{m:"RS5 Cabriolet",b:"F5",y:"2018—2023",e:["DECA","DECB"]},{m:"A6",b:"C5",y:"1997—2004",e:["AEB","AJL","APU","ASN","BDW","BDG","BBG","BCY","BDK"]},{m:"A6",b:"C6",y:"2004—2011",e:["BPJ","BWE","BDW","BKH","BPP","BUG","AUK","BDX","BHK","CCEA","CCEB","CDYA","CDYB"]},{m:"A6",b:"C7",y:"2011—2018",e:["CDNB","CDNC","CGXA","CGXB","CJGD","CJGC","CDYA","CDYC","CJMA","CJMB"]},{m:"A6",b:"C8",y:"2018—н.в.",e:["DKZA","DETA","DFHA","DLBA","DKTB","DLBC"]},{m:"A6 Avant",b:"C5",y:"1997—2004",e:["AEB","AJL","APU","ASN","BDW","BDG","BBG","BCY"]},{m:"A6 Avant",b:"C6",y:"2005—2011",e:["BPJ","BWE","BDW","BKH","BPP","BUG","AUK","BDX","BHK"]},{m:"A6 Avant",b:"C7",y:"2011—2018",e:["CDNB","CDNC","CGXA","CGXB","CJGD","CJGC","CDYA","CDYC"]},{m:"A6 Avant",b:"C8",y:"2018—н.в.",e:["DKZA","DETA","DFHA","DLBA","DKTB"]},{m:"A6 allroad",b:"C5",y:"1999—2006",e:["BCY","BDG","BDW"]},{m:"A6 allroad",b:"C6",y:"2006—2011",e:["BHK","BDX","BUG","CCEB"]},{m:"A6 allroad",b:"C7",y:"2012—2018",e:["CDNB","CDNC","CGXA","CGXB","CJGD","CJGC"]},{m:"A6 allroad",b:"C8",y:"2019—н.в.",e:["DKZA","DETA","DFHA"]},{m:"S6",b:"C5",y:"1999—2004",e:["BCY","BBK"]},{m:"S6",b:"C6",y:"2006—2011",e:["BHK","BUH"]},{m:"S6",b:"C7",y:"2012—2018",e:["CEUC","CEUA","CGTA","CGUC"]},{m:"S6",b:"C8",y:"2019—н.в.",e:["DLHA","DLHB"]},{m:"S6 Avant",b:"C5",y:"2001—2004",e:["BCY","BBK"]},{m:"S6 Avant",b:"C6",y:"2006—2011",e:["BHK","BUH"]},{m:"S6 Avant",b:"C7",y:"2012—2018",e:["CEUC","CEUA","CGTA","CGUC"]},{m:"S6 Avant",b:"C8",y:"2019—н.в.",e:["DLHA","DLHB"]},{m:"RS6",b:"C5",y:"2002—2004",e:["BCY"]},{m:"RS6",b:"C6",y:"2008—2010",e:["BUH"]},{m:"RS6",b:"C7",y:"2013—2018",e:["CREA","CREB","CTGA"]},{m:"RS6",b:"C8",y:"2019—н.в.",e:["DJPB","DJPC"]},{m:"RS6 Avant",b:"C5",y:"2002—2004",e:["BCY"]},{m:"RS6 Avant",b:"C6",y:"2008—2010",e:["BUH"]},{m:"RS6 Avant",b:"C7",y:"2013—2018",e:["CREA","CREB","CTGA"]},{m:"RS6 Avant",b:"C8",y:"2019—н.в.",e:["DJPB","DJPC"]},{m:"A7",b:"4G",y:"2010—2018",e:["CDNB","CDNC","CGXA","CGXB","CJGD","CJGC","CDYA","CDYC","CJMA","CJMB"]},{m:"A7",b:"4K",y:"2018—н.в.",e:["DKZA","DETA","DFHA","DLBA","DKTB"]},{m:"A7 Sportback",b:"4G",y:"2010—2018",e:["CDNB","CDNC","CGXA","CGXB","CJGD","CJGC","CDYA","CDYC"]},{m:"A7 Sportback",b:"4K",y:"2018—н.в.",e:["DKZA","DETA","DFHA","DLBA","DKTB"]},{m:"S7",b:"4G",y:"2012—2018",e:["CEUC","CEUA","CGTA","CGUC"]},{m:"S7",b:"4K",y:"2019—н.в.",e:["DLHA","DLHB"]},{m:"RS7",b:"4G",y:"2013—2018",e:["CREA","CREB","CTGA"]},{m:"RS7",b:"4K",y:"2019—н.в.",e:["DJPB","DJPC"]},{m:"RS7 Sportback",b:"4G",y:"2013—2018",e:["CREA","CREB","CTGA"]},{m:"RS7 Sportback",b:"4K",y:"2019—н.в.",e:["DJPB","DJPC"]},{m:"A8",b:"D2",y:"1994—2002",e:["AEB","AEL","AQD","AKC","AKF","AUX","AHC","AHD","AKE"]},{m:"A8",b:"D3",y:"2002—2010",e:["BFL","BHK","BHL","BHT","BTT","BVJ","BUB"]},{m:"A8",b:"D4",y:"2010—2017",e:["CEJA","CTBA","CGWA","CEGA","CETA","CETB"]},{m:"A8",b:"D5",y:"2017—н.в.",e:["DKZA","DETA","DFHA","DLBA","DKTB","DLBC"]},{m:"A8 L",b:"D4",y:"2011—2017",e:["CEJA","CTBA","CGWA","CEGA"]},{m:"A8 L",b:"D5",y:"2018—н.в.",e:["DKZA","DETA","DFHA"]},{m:"S8",b:"D2",y:"1996—2002",e:["AQD","AKF"]},{m:"S8",b:"D3",y:"2005—2010",e:["BHK","BTT"]},{m:"S8",b:"D4",y:"2012—2017",e:["CEUA","CEUC","CTGA"]},{m:"S8",b:"D5",y:"2019—н.в.",e:["DLHA","DLHB"]},{m:"Q2",b:"GA",y:"2016—2023",e:["CZEA","CZPB","DETA","DTJA","DTJB"]},{m:"Q3",b:"8U",y:"2011—2018",e:["CJZB","CJSA","CJXB","CHHB","CZDA","CZEA","CFFB","CFFC"]},{m:"Q3",b:"F3",y:"2018—н.в.",e:["DPCA","DFGA","DFYA","DNUA","DNFB"]},{m:"Q3 Sportback",b:"F3",y:"2020—н.в.",e:["DPCA","DFGA","DFYA"]},{m:"RS Q3",b:"8U",y:"2013—2018",e:["CZDA","CZEA"]},{m:"RS Q3",b:"F3",y:"2020—н.в.",e:["DNFB","DNFA"]},{m:"RS Q3 Sportback",b:"F3",y:"2020—н.в.",e:["DNFB","DNFA"]},{m:"Q4 e-tron",b:"E5",y:"2021—н.в.",e:["Electric","55 kWh","77 kWh"]},{m:"Q4 e-tron Sportback",b:"E5",y:"2021—н.в.",e:["Electric","55 kWh","77 kWh"]},{m:"Q5",b:"8R",y:"2008—2017",e:["CDNB","CDNC","CAEB","CALB","CDYA","CDYC","CAGA","CAGB","CAHA","CAHB"]},{m:"Q5",b:"FY",y:"2017—2023",e:["CYRB","CYRC","CVNA","CYPA","CZPB","DETA","DTJA","DTJB"]},{m:"Q5 Sportback",b:"FY",y:"2020—н.в.",e:["CYRB","CYRC","CVNA","DETA","DTJA"]},{m:"SQ5",b:"8R",y:"2013—2017",e:["CGXC","CGWC","CDNC"]},{m:"SQ5",b:"FY",y:"2017—2023",e:["CWGD","CWGE","DLZA"]},{m:"SQ5 Sportback",b:"FY",y:"2020—н.в.",e:["CWGD","CWGE","DLZA"]},{m:"RS Q5",b:"FY",y:"2023—н.в.",e:["DECA","DECB"]},{m:"Q7",b:"4L",y:"2005—2015",e:["BHK","BHL","BHT","BTT","CJMA","CJGD","CJGC","CCWA","CCWB","CATA","CATB"]},{m:"Q7",b:"4M",y:"2015—2023",e:["CGWA","CEGA","CZGA","CZGB","DETA","DFHA","CRTC","CRTD"]},{m:"SQ7",b:"4M",y:"2016—2023",e:["CRTC","CRTD"]},{m:"RS Q7",b:"4M",y:"2020—н.в.",e:["DJPB","DJPC"]},{m:"Q8",b:"4M",y:"2018—2023",e:["DETA","DFHA","DLBA","DKTB"]},{m:"SQ8",b:"4M",y:"2019—2023",e:["DJPB","DJPC"]},{m:"RS Q8",b:"4M",y:"2019—2023",e:["DJPB","DJPC"]},{m:"Q8 e-tron",b:"GE",y:"2023—н.в.",e:["Electric","95 kWh","106 kWh"]},{m:"Q8 e-tron Sportback",b:"GE",y:"2023—н.в.",e:["Electric","95 kWh","106 kWh"]},{m:"TT",b:"8N",y:"1998—2006",e:["AEB","AJQ","APX","BAM","AMU","BEA","BHE","BVR"]},{m:"TT",b:"8J",y:"2006—2014",e:["BWA","BUL","CDL","CCTA","CETA","CETB"]},{m:"TT",b:"FV",y:"2014—2023",e:["CJSA","CJXB","CHHB","CZDA","CZEA","CZPB","DLRA"]},{m:"TT Roadster",b:"8N",y:"1999—2006",e:["AEB","AJQ","APX","BAM","AMU","BEA"]},{m:"TT Roadster",b:"8J",y:"2007—2014",e:["BWA","BUL","CDL","CCTA","CETA"]},{m:"TT Roadster",b:"FV",y:"2014—2023",e:["CJSA","CJXB","CHHB","CZDA","CZEA"]},{m:"TTS",b:"8J",y:"2008—2014",e:["CDL","CETA"]},{m:"TTS",b:"FV",y:"2014—2023",e:["CZDA","CZEA"]},{m:"TT RS",b:"8J",y:"2009—2014",e:["CEPA","CEPB"]},{m:"TT RS",b:"FV",y:"2016—2023",e:["DAZA"]},{m:"TT RS Roadster",b:"8J",y:"2009—2014",e:["CEPA","CEPB"]},{m:"TT RS Roadster",b:"FV",y:"2016—2023",e:["DAZA"]},{m:"R8",b:"42",y:"2006—2015",e:["BHK","BHL","BHT","BTT","BUH","BUB","CDL"]},{m:"R8",b:"4S",y:"2015—2023",e:["CTPA","DLRA","DAXA","DAXB"]},{m:"R8 Spyder",b:"42",y:"2010—2015",e:["BHK","BHL","BHT","BTT","BUH"]},{m:"R8 Spyder",b:"4S",y:"2016—2023",e:["CTPA","DLRA","DAXA","DAXB"]},{m:"e-tron",b:"GE",y:"2018—2023",e:["Electric","95 kWh"]},{m:"e-tron Sportback",b:"GE",y:"2019—2023",e:["Electric","95 kWh"]},{m:"e-tron GT",b:"F8",y:"2021—н.в.",e:["Electric","93.4 kWh"]},{m:"RS e-tron GT",b:"F8",y:"2021—н.в.",e:["Electric","93.4 kWh"]},{m:"A3 e-tron",b:"8V",y:"2014—2020",e:["CUKB","CUKC","1.4 TFSI e"]},{m:"A6 e-tron",b:"C8",y:"2024—н.в.",e:["Electric","75.8 kWh","94.9 kWh"]},{m:"A6 e-tron Sportback",b:"C8",y:"2024—н.в.",e:["Electric","75.8 kWh","94.9 kWh"]},{m:"Q6 e-tron",b:"PPE",y:"2024—н.в.",e:["Electric","75.8 kWh","94.9 kWh"]},{m:"Q6 e-tron Sportback",b:"PPE",y:"2024—н.в.",e:["Electric","75.8 kWh","94.9 kWh"]}],
+"Volkswagen":[{m:"Golf",b:"Mk2",y:"1983—1992",e:["1.6","1.8","2.0","1.6 Diesel","1.6 TD"]},{m:"Golf",b:"Mk3",y:"1991—1997",e:["1.4","1.6","1.8","2.0","2.8 VR6","1.9 Diesel","1.9 TDI"]},{m:"Golf",b:"Mk4",y:"1997—2003",e:["1.4","1.6","1.8","1.8T","2.0","2.3 V5","2.8 VR6","3.2 VR6","1.9 TDI"]},{m:"Golf",b:"Mk5",y:"2003—2008",e:["1.4","1.6","1.6 FSI","2.0 FSI","2.0 TFSI","3.2 VR6","1.9 TDI","2.0 TDI"]},{m:"Golf",b:"Mk6",y:"2008—2012",e:["1.2 TSI","1.4 TSI","1.6","2.0 TSI","2.5","1.6 TDI","2.0 TDI"]},{m:"Golf",b:"Mk7",y:"2012—2020",e:["1.0 TSI","1.2 TSI","1.4 TSI","1.5 TSI","2.0 TSI","2.0 TDI","1.6 TDI"]},{m:"Golf",b:"Mk8",y:"2020—н.в.",e:["1.0 TSI","1.5 TSI","2.0 TSI","2.0 TDI","GTE 1.4 PHEV"]},{m:"Passat",b:"B3",y:"1988—1993",e:["1.6","1.8","2.0","2.8 VR6","1.9 Diesel","1.9 TDI"]},{m:"Passat",b:"B4",y:"1993—1996",e:["1.6","1.8","2.0","2.8 VR6","1.9 TDI"]},{m:"Passat",b:"B5",y:"1996—2005",e:["1.6","1.8","1.8T","2.0","2.3 V5","2.8 V6","4.0 W8","1.9 TDI"]},{m:"Passat",b:"B6",y:"2005—2010",e:["1.4 TSI","1.6","1.6 FSI","2.0 FSI","2.0 TSI","3.2 V6","3.6 V6","1.9 TDI","2.0 TDI"]},{m:"Passat",b:"B7",y:"2010—2014",e:["1.4 TSI","1.8 TSI","2.0 TSI","3.6 V6","1.6 TDI","2.0 TDI"]},{m:"Passat",b:"B8",y:"2014—2023",e:["1.4 TSI","1.5 TSI","2.0 TSI","1.6 TDI","2.0 TDI","GTE 1.4 PHEV"]},{m:"Passat",b:"B9",y:"2023—н.в.",e:["1.5 TSI","2.0 TSI","2.0 TDI","1.5 eHybrid"]},{m:"Jetta",b:"A5",y:"2005—2010",e:["1.4 TSI","1.6","2.0 FSI","2.5","1.9 TDI","2.0 TDI"]},{m:"Jetta",b:"A6",y:"2010—2018",e:["1.2 TSI","1.4 TSI","1.8 TSI","2.0 TSI","2.5","1.6 TDI","2.0 TDI"]},{m:"Jetta",b:"A7",y:"2018—н.в.",e:["1.4 TSI","1.5 TSI","2.0 TSI","1.5 TDI","2.0 TDI","GLI 2.0 TSI"]},{m:"Polo",b:"Mk3",y:"1994—2001",e:["1.0","1.3","1.4","1.6","1.9 Diesel","1.9 TDI"]},{m:"Polo",b:"Mk4",y:"2001—2009",e:["1.2","1.4","1.6","1.4 TDI","1.9 TDI"]},{m:"Polo",b:"Mk5",y:"2009—2017",e:["1.2","1.2 TSI","1.4 TSI","1.6","1.2 TDI","1.6 TDI"]},{m:"Polo",b:"Mk6",y:"2017—2023",e:["1.0","1.0 TSI","1.5 TSI","1.6","1.0 TDI","1.6 TDI"]},{m:"Polo",b:"Mk6 Facelift",y:"2023—н.в.",e:["1.0 TSI","1.5 TSI","1.0 TDI","1.6 TDI"]},{m:"Tiguan",b:"5N",y:"2007—2016",e:["1.4 TSI","2.0 TSI","2.0 TDI"]},{m:"Tiguan",b:"AD1",y:"2016—2023",e:["1.4 TSI","1.5 TSI","2.0 TSI","2.0 TDI"]},{m:"Tiguan",b:"AD1 Facelift",y:"2023—н.в.",e:["1.5 TSI","2.0 TSI","2.0 TDI"]},{m:"Touareg",b:"7L",y:"2002—2010",e:["3.2 V6","3.6 V6","4.2 V8","6.0 W12","2.5 TDI","3.0 TDI","5.0 TDI V10"]},{m:"Touareg",b:"7P",y:"2010—2018",e:["3.0 TSI","3.6 V6","4.2 V8","3.0 TDI","4.2 TDI"]},{m:"Touareg",b:"CR",y:"2018—н.в.",e:["2.0 TSI","3.0 TSI","3.0 TDI","4.0 TDI","R 4.0 TDI","eHybrid"]},{m:"T-Roc",b:"A1",y:"2017—н.в.",e:["1.0 TSI","1.5 TSI","2.0 TSI","1.6 TDI","2.0 TDI"]},{m:"T-Cross",b:"C1",y:"2018—н.в.",e:["1.0 TSI","1.5 TSI","1.6 TDI"]},{m:"Taigo",b:"C3",y:"2021—н.в.",e:["1.0 TSI","1.5 TSI"]},{m:"ID.3",b:"E1",y:"2020—н.в.",e:["Electric"]},{m:"ID.4",b:"E2",y:"2021—н.в.",e:["Electric"]},{m:"ID.5",b:"E3",y:"2021—н.в.",e:["Electric"]},{m:"ID.7",b:"E4",y:"2023—н.в.",e:["Electric"]},{m:"ID.Buzz",b:"E5",y:"2022—н.в.",e:["Electric"]},{m:"Scirocco",b:"Mk3",y:"2008—2017",e:["1.4 TSI","2.0 TSI","2.0 TDI"]},{m:"Beetle",b:"A5",y:"2011—2019",e:["1.2 TSI","1.4 TSI","2.0 TSI","2.0 TDI"]},{m:"CC",b:"35",y:"2008—2017",e:["1.4 TSI","1.8 TSI","2.0 TSI","3.6 V6","2.0 TDI"]},{m:"Arteon",b:"3H",y:"2017—н.в.",e:["1.5 TSI","2.0 TSI","2.0 TDI","R 2.0 TSI","GTE 1.4 PHEV"]},{m:"Sharan",b:"7M",y:"1995—2010",e:["1.8T","2.0","2.8 VR6","1.9 TDI"]},{m:"Sharan",b:"7N",y:"2010—2022",e:["1.4 TSI","2.0 TSI","2.0 TDI"]},{m:"Touran",b:"1T",y:"2003—2015",e:["1.4 TSI","1.6","2.0 FSI","2.0 TSI","1.9 TDI","2.0 TDI"]},{m:"Touran",b:"5T",y:"2015—2022",e:["1.2 TSI","1.4 TSI","1.5 TSI","2.0 TDI"]},{m:"Caddy",b:"2K",y:"2003—2010",e:["1.4","1.6","2.0","1.9 TDI","2.0 TDI"]},{m:"Caddy",b:"2K Facelift",y:"2010—2015",e:["1.2 TSI","1.4 TSI","1.6 TDI","2.0 TDI"]},{m:"Caddy",b:"SA",y:"2015—2020",e:["1.2 TSI","1.4 TSI","1.6 TDI","2.0 TDI"]},{m:"Caddy",b:"SB",y:"2020—н.в.",e:["1.5 TSI","2.0 TDI"]},{m:"Transporter",b:"T4",y:"1990—2003",e:["1.8","2.0","2.5","2.5 TDI","2.8 VR6"]},{m:"Transporter",b:"T5",y:"2003—2015",e:["1.9 TDI","2.0 TDI","2.5 TDI","3.2 V6"]},{m:"Transporter",b:"T6",y:"2015—2019",e:["2.0 TSI","2.0 TDI"]},{m:"Transporter",b:"T6.1",y:"2019—2023",e:["2.0 TSI","2.0 TDI"]},{m:"Transporter",b:"T7",y:"2023—н.в.",e:["2.0 TSI","2.0 TDI","eHybrid"]},{m:"Multivan",b:"T5",y:"2003—2015",e:["1.9 TDI","2.0 TDI","2.5 TDI","3.2 V6"]},{m:"Multivan",b:"T6",y:"2015—2019",e:["2.0 TSI","2.0 TDI"]},{m:"Multivan",b:"T6.1",y:"2019—2023",e:["2.0 TSI","2.0 TDI"]},{m:"Multivan",b:"T7",y:"2021—н.в.",e:["1.5 TSI","2.0 TDI","eHybrid"]}],
+"Chevrolet":[{m:"Lanos",b:"T100",y:"2002—2009",e:["A15SMS"]},{m:"Lacetti",b:"J200",y:"2002—2013",e:["F16D3","F18D3"]},{m:"Cruze",b:"J300",y:"2008—2016",e:["F16D4","F18D4","A16DTH"]},{m:"Cruze",b:"J400",y:"2016—2022",e:["F16D4","F18D4"]},{m:"Aveo",b:"T250",y:"2006—2011",e:["B12D1","B14D1"]},{m:"Aveo",b:"T300",y:"2011—2016",e:["F16D4","A14NET"]},{m:"Spark",b:"M300",y:"2010—2015",e:["B10D1","B12D1"]},{m:"Spark",b:"MA",y:"2015—2022",e:["B10D1","B12D1"]},{m:"Orlando",b:"J309",y:"2011—2018",e:["F18D4","A17DTS"]},{m:"Captiva",b:"C100",y:"2006—2018",e:["Z20D1","Z22D1","Z24SED"]},{m:"Captiva",b:"C140",y:"2018—н.в.",e:["1.5T","2.0T"]},{m:"Equinox",b:"C140",y:"2017—н.в.",e:["1.5T","2.0T"]},{m:"Traverse",b:"Lambda",y:"2008—2017",e:["3.6 V6"]},{m:"Traverse",b:"Lambda New",y:"2017—н.в.",e:["3.6 V6"]},{m:"Tahoe",b:"GMT900",y:"2006—2014",e:["5.3 V8","6.0 V8","6.2 V8"]},{m:"Tahoe",b:"GMTK2XX",y:"2014—2020",e:["5.3 V8","6.2 V8"]},{m:"Tahoe",b:"GMTT1XX",y:"2020—н.в.",e:["5.3 V8","6.2 V8","3.0 Diesel"]},{m:"Suburban",b:"GMT900",y:"2006—2014",e:["5.3 V8","6.0 V8","6.2 V8"]},{m:"Suburban",b:"GMTK2XX",y:"2014—2020",e:["5.3 V8","6.2 V8"]},{m:"Suburban",b:"GMTT1XX",y:"2020—н.в.",e:["5.3 V8","6.2 V8","3.0 Diesel"]},{m:"Silverado",b:"GMT900",y:"2006—2013",e:["4.3 V6","4.8 V8","5.3 V8","6.0 V8","6.2 V8"]},{m:"Silverado",b:"GMTK2XX",y:"2013—2018",e:["4.3 V6","5.3 V8","6.2 V8"]},{m:"Silverado",b:"GMTT1XX",y:"2018—н.в.",e:["2.7 Turbo","4.3 V6","5.3 V8","6.2 V8","3.0 Diesel"]},{m:"Colorado",b:"GMT31XX",y:"2014—н.в.",e:["2.5","2.8 Diesel","3.6 V6"]},{m:"Camaro",b:"F",y:"2009—2015",e:["3.6 V6","6.2 V8","6.2 V8 Supercharged ZL1"]},{m:"Camaro",b:"F New",y:"2015—2023",e:["2.0 Turbo","3.6 V6","6.2 V8","6.2 V8 Supercharged ZL1"]},{m:"Corvette",b:"C6",y:"2004—2013",e:["6.0 V8","6.2 V8","7.0 V8 Z06"]},{m:"Corvette",b:"C7",y:"2013—2019",e:["6.2 V8","6.2 V8 Supercharged Z06","6.2 V8 ZR1"]},{m:"Corvette",b:"C8",y:"2019—н.в.",e:["6.2 V8","5.5 V8 Z06","E-Ray Hybrid"]},{m:"Bolt EV",b:"BEV",y:"2016—2023",e:["Electric"]},{m:"Bolt EUV",b:"BEV",y:"2021—2023",e:["Electric"]},{m:"Blazer",b:"K2XX",y:"2018—н.в.",e:["2.0 Turbo","2.5","3.6 V6"]},{m:"Trax",b:"U2XX",y:"2013—2022",e:["1.4 Turbo"]},{m:"Trax",b:"U2XX New",y:"2022—н.в.",e:["1.2 Turbo","1.5 Turbo"]},{m:"Tracker",b:"U2XX",y:"2019—н.в.",e:["1.0 Turbo","1.2 Turbo","1.5 Turbo"]},{m:"Onix",b:"U2XX",y:"2019—н.в.",e:["1.0 Turbo","1.2 Turbo"]},{m:"Sail",b:"U2XX",y:"2010—2019",e:["1.2","1.4","1.5"]},{m:"Niva",b:"2123",y:"2002—2020",e:["1.7"]},{m:"Niva Travel",b:"2123",y:"2020—н.в.",e:["1.7"]}],
+"Ford":[{m:"Focus",b:"Mk1",y:"1998—2004",e:["1.4","1.6","1.8","2.0","1.8 TDCi"]},{m:"Focus",b:"Mk2",y:"2004—2011",e:["1.4","1.6","1.8","2.0","2.5 ST","1.6 TDCi","1.8 TDCi","2.0 TDCi"]},{m:"Focus",b:"Mk3",y:"2011—2018",e:["1.0 EcoBoost","1.5 EcoBoost","1.6","2.0","2.3 RS","1.5 TDCi","1.6 TDCi","2.0 TDCi"]},{m:"Focus",b:"Mk4",y:"2018—н.в.",e:["1.0 EcoBoost","1.5 EcoBoost","2.3 RS","1.5 EcoBlue","2.0 EcoBlue"]},{m:"Mondeo",b:"Mk3",y:"2000—2007",e:["1.6","1.8","2.0","2.5 V6","3.0 V6","2.0 TDCi","2.2 TDCi"]},{m:"Mondeo",b:"Mk4",y:"2007—2014",e:["1.6","2.0","2.3","2.5","2.0 TDCi","2.2 TDCi"]},{m:"Mondeo",b:"Mk5",y:"2014—2022",e:["1.0 EcoBoost","1.5 EcoBoost","2.0 EcoBoost","2.0 TDCi","2.0 EcoBlue"]},{m:"Fiesta",b:"Mk5",y:"2001—2008",e:["1.25","1.4","1.6","1.6 ST","1.4 TDCi","1.6 TDCi"]},{m:"Fiesta",b:"Mk6",y:"2008—2017",e:["1.0 EcoBoost","1.25","1.4","1.6","1.6 ST","1.5 TDCi","1.6 TDCi"]},{m:"Fiesta",b:"Mk7",y:"2017—2023",e:["1.0 EcoBoost","1.1","1.5 EcoBoost","1.5 TDCi"]},{m:"Puma",b:"J7",y:"2019—н.в.",e:["1.0 EcoBoost","1.5 EcoBoost","1.5 TDCi"]},{m:"EcoSport",b:"B515",y:"2012—2022",e:["1.0 EcoBoost","1.5","1.5 TDCi","2.0"]},{m:"Kuga",b:"Mk1",y:"2008—2012",e:["1.6","2.0","2.5","2.0 TDCi"]},{m:"Kuga",b:"Mk2",y:"2012—2019",e:["1.5 EcoBoost","1.6 EcoBoost","2.0 EcoBoost","1.5 TDCi","2.0 TDCi"]},{m:"Kuga",b:"Mk3",y:"2019—н.в.",e:["1.5 EcoBoost","2.0 EcoBoost","2.5 Hybrid","2.0 EcoBlue","PHEV"]},{m:"Edge",b:"U387",y:"2006—2014",e:["2.0","3.5 V6","2.0 TDCi","2.2 TDCi"]},{m:"Edge",b:"U387 New",y:"2014—2023",e:["2.0 EcoBoost","2.7 EcoBoost V6","3.5 V6","2.0 TDCi","2.0 EcoBlue"]},{m:"Explorer",b:"U502",y:"2010—2019",e:["2.0 EcoBoost","3.5 V6","3.5 EcoBoost V6"]},{m:"Explorer",b:"U625",y:"2019—н.в.",e:["2.3 EcoBoost","3.0 EcoBoost V6","3.3 Hybrid"]},{m:"Mustang",b:"S550",y:"2014—2023",e:["2.3 EcoBoost","5.0 V8","5.2 V8 Shelby"]},{m:"Mustang",b:"S650",y:"2023—н.в.",e:["2.3 EcoBoost","5.0 V8","5.0 V8 Dark Horse"]},{m:"Mustang Mach-E",b:"BEV",y:"2020—н.в.",e:["Electric"]},{m:"F-150",b:"P415",y:"2008—2014",e:["3.7 V6","5.0 V8","6.2 V8","3.5 EcoBoost V6"]},{m:"F-150",b:"P552",y:"2014—2020",e:["2.7 EcoBoost V6","3.5 EcoBoost V6","5.0 V8","3.0 Power Stroke Diesel"]},{m:"F-150",b:"P702",y:"2020—н.в.",e:["2.7 EcoBoost V6","3.5 EcoBoost V6","5.0 V8","3.5 PowerBoost Hybrid","3.0 Power Stroke Diesel","Lightning Electric"]},{m:"Ranger",b:"T6",y:"2011—2022",e:["2.2 TDCi","3.2 TDCi","2.0 EcoBlue","3.0 V6"]},{m:"Ranger",b:"T9",y:"2022—н.в.",e:["2.0 EcoBlue","3.0 V6","2.3 EcoBoost"]},{m:"Transit",b:"Mk7",y:"2006—2013",e:["2.2 TDCi","2.4 TDCi"]},{m:"Transit",b:"Mk8",y:"2013—2023",e:["2.0 TDCi","2.2 TDCi","2.0 EcoBlue"]},{m:"Transit",b:"Mk9",y:"2023—н.в.",e:["2.0 EcoBlue","2.0 EcoBlue Hybrid","E-Transit Electric"]},{m:"Transit Connect",b:"Mk2",y:"2013—2023",e:["1.5 TDCi","1.6 TDCi","2.0 TDCi","1.5 EcoBlue","2.0 EcoBlue"]},{m:"Transit Connect",b:"Mk3",y:"2023—н.в.",e:["2.0 EcoBlue","E-Transit Connect Electric"]},{m:"Maverick",b:"P702",y:"2021—н.в.",e:["2.5 Hybrid","2.0 EcoBoost"]}],
+"Fiat":[{m:"500",b:"312",y:"2007—2015",e:["1.2","1.4","1.3 MultiJet","0.9 TwinAir"]},{m:"500",b:"312 Facelift",y:"2015—2020",e:["1.2","0.9 TwinAir","1.3 MultiJet"]},{m:"500",b:"332",y:"2020—н.в.",e:["Electric"]},{m:"500L",b:"330",y:"2012—2020",e:["1.4","1.4 T-Jet","0.9 TwinAir","1.3 MultiJet","1.6 MultiJet"]},{m:"500X",b:"334",y:"2014—2023",e:["1.4","1.4 T-Jet","1.3 MultiJet","1.6 MultiJet","2.0 MultiJet"]},{m:"Panda",b:"169",y:"2003—2012",e:["1.1","1.2","1.3 MultiJet","1.4"]},{m:"Panda",b:"312",y:"2012—2020",e:["1.2","0.9 TwinAir","1.3 MultiJet","1.0 FireFly"]},{m:"Panda",b:"319",y:"2020—н.в.",e:["1.0 FireFly","1.0 FireFly Hybrid","1.3 MultiJet"]},{m:"Punto",b:"176",y:"1993—1999",e:["1.1","1.2","1.4","1.6","1.7 TD","1.9 D"]},{m:"Punto",b:"188",y:"1999—2010",e:["1.2","1.4","1.8","1.9 JTD","1.3 MultiJet"]},{m:"Punto",b:"199",y:"2012—2018",e:["1.2","1.4","0.9 TwinAir","1.3 MultiJet","1.6 MultiJet"]},{m:"Grande Punto",b:"199",y:"2005—2012",e:["1.2","1.4","1.4 T-Jet","0.9 TwinAir","1.3 MultiJet","1.6 MultiJet"]},{m:"Tipo",b:"160",y:"1988—1995",e:["1.4","1.6","1.8","2.0","1.9 Diesel"]},{m:"Tipo",b:"356",y:"2015—2021",e:["1.4","1.4 T-Jet","0.9 TwinAir","1.3 MultiJet","1.6 MultiJet"]},{m:"Tipo",b:"357",y:"2021—н.в.",e:["1.0 FireFly","1.3 MultiJet","1.5 Hybrid"]},{m:"Doblo",b:"223",y:"2000—2010",e:["1.2","1.4","1.6","1.3 MultiJet","1.9 JTD"]},{m:"Doblo",b:"263",y:"2010—2022",e:["1.4","1.4 T-Jet","1.3 MultiJet","1.6 MultiJet","2.0 MultiJet"]},{m:"Doblo",b:"263 Facelift",y:"2022—н.в.",e:["1.5 MultiJet","2.0 MultiJet"]},{m:"Ducato",b:"230",y:"1994—2006",e:["2.0","2.3 JTD","2.8 JTD","2.8 HDi"]},{m:"Ducato",b:"250",y:"2006—2014",e:["2.0 MultiJet","2.3 MultiJet","3.0 MultiJet"]},{m:"Ducato",b:"290",y:"2014—2021",e:["2.0 MultiJet","2.3 MultiJet","3.0 MultiJet"]},{m:"Ducato",b:"290 Facelift",y:"2021—н.в.",e:["2.2 MultiJet","2.3 MultiJet"]},{m:"Fiorino",b:"225",y:"2007—2016",e:["1.4","1.3 MultiJet"]},{m:"Fiorino",b:"225 Facelift",y:"2016—н.в.",e:["1.4","1.3 MultiJet"]},{m:"Qubo",b:"225",y:"2008—2020",e:["1.4","1.3 MultiJet"]},{m:"Stilo",b:"192",y:"2001—2007",e:["1.2","1.4","1.6","1.8","1.9 JTD","2.4 JTD"]},{m:"Bravo",b:"198",y:"2007—2014",e:["1.4","1.4 T-Jet","1.6","1.9 JTD","2.0 MultiJet"]},{m:"Brava",b:"182",y:"1995—2001",e:["1.2","1.4","1.6","1.8","1.9 JTD","2.0 20V"]},{m:"Marea",b:"185",y:"1996—2002",e:["1.4","1.6","1.8","2.0 20V","1.9 JTD","2.4 JTD"]},{m:"Multipla",b:"186",y:"1998—2010",e:["1.6","1.6 16V","1.9 JTD","1.9 MultiJet"]},{m:"Ulysse",b:"220",y:"1994—2002",e:["2.0","2.0 Turbo","2.1 TD"]},{m:"Ulysse",b:"179",y:"2002—2010",e:["2.0","2.0 JTS","2.2 JTD","3.0 V6"]},{m:"Scudo",b:"220",y:"1995—2006",e:["1.9 D","1.9 TD","2.0 JTD"]},{m:"Scudo",b:"270",y:"2007—2016",e:["1.6 MultiJet","2.0 MultiJet"]},{m:"Scudo",b:"270 Facelift",y:"2016—2022",e:["1.6 MultiJet","2.0 MultiJet"]},{m:"Sedici",b:"189",y:"2006—2014",e:["1.6","2.0","1.9 MultiJet","2.0 MultiJet"]},{m:"Fullback",b:"KJ",y:"2016—2019",e:["2.4 MultiJet","2.4 Diesel"]},{m:"Talento",b:"FL",y:"2016—2020",e:["1.6 MultiJet","2.0 MultiJet"]},{m:"Freemont",b:"JC",y:"2011—2016",e:["2.4","3.6 V6","2.0 MultiJet"]},{m:"Linea",b:"323",y:"2007—2016",e:["1.4","1.4 T-Jet","1.3 MultiJet","1.6 MultiJet"]},{m:"Idea",b:"350",y:"2003—2012",e:["1.2","1.4","1.4 T-Jet","1.3 MultiJet","1.6 MultiJet","1.9 JTD"]},{m:"Croma",b:"194",y:"2005—2010",e:["1.8","2.2 JTS","1.9 JTD","2.4 JTD"]},{m:"Barchetta",b:"176",y:"1995—2005",e:["1.8 16V"]},{m:"Coupe",b:"175",y:"1993—2000",e:["2.0 16V","2.0 20V Turbo"]},{m:"Spider",b:"916",y:"1994—2005",e:["2.0 16V","2.0 20V Turbo","3.0 V6"]},{m:"124 Spider",b:"348",y:"2016—2020",e:["1.4 MultiAir","1.4 MultiAir Turbo"]},{m:"500 Abarth",b:"312",y:"2008—2020",e:["1.4 T-Jet","1.4 T-Jet Turbo"]},{m:"500e",b:"332",y:"2020—н.в.",e:["Electric"]}]
+};
+
+function initLogos(){
+document.getElementById("loginLogo").innerHTML=LOGO_SVG;
+document.getElementById("sidebarLogo").innerHTML=LOGO_SVG;
+}
+
+function loadProducts(){
+fetch('/api/products')
+.then(function(r){return r.json()})
+.then(function(data){
+products=data;
+updateStats();
+fillBrands();
+fillCategories();
+render();
+})
+.catch(function(e){
+showToast('❌ Ошибка загрузки: '+e,'error');
+});
+}
+
+function loadSold(){
+fetch('/api/sold')
+.then(function(r){return r.json()})
+.then(function(data){
+sold=data;
+renderSold();
+updateStats();
+})
+.catch(function(){});
+}
+
+function updateStats(){
+document.getElementById("statTotal").textContent=products.length;
+document.getElementById("statSold").textContent=sold.length;
+var dromCount=0;for(var i=0;i<products.length;i++){if(products[i].drom)dromCount++}
+document.getElementById("statDrom").textContent=dromCount;
+var total=0;for(var j=0;j<products.length;j++){total+=products[j].price*products[j].qty}
+document.getElementById("statValue").textContent=total.toLocaleString()+"₽";
+document.getElementById("productCount").textContent="Все "+products.length;
+document.getElementById("navProductCount").textContent=products.length;
+document.getElementById("navSoldCount").textContent=sold.length;
+}
+
+function fillBrands(){
+var sel=document.getElementById("filterBrand");
+var cur=sel.value;
+var brands=[];
+for(var i=0;i<products.length;i++){if(brands.indexOf(products[i].brand)<0)brands.push(products[i].brand)}
+brands.sort();
+var html='<option value="">Все марки</option>';
+for(var j=0;j<brands.length;j++){html+='<option value="'+brands[j]+'"'+(brands[j]===cur?' selected':'')+'>'+brands[j]+'</option>'}
+sel.innerHTML=html;
+}
+
+function fillCategories(){
+var sel=document.getElementById("filterCategory");
+var cur=sel.value;
+var cats=[];
+for(var i=0;i<products.length;i++){if(products[i].category&&cats.indexOf(products[i].category)<0)cats.push(products[i].category)}
+cats.sort();
+var html='<option value="">Все категории</option>';
+for(var j=0;j<cats.length;j++){html+='<option value="'+cats[j]+'"'+(cats[j]===cur?' selected':'')+'>'+cats[j]+'</option>'}
+sel.innerHTML=html;
+}
+
+function imgHtml(p){
+var photos=p.photos||[];
+if(!photos.length)return '<div class="placeholder">🔧</div>';
+return '<img src="'+photos[0]+'" loading="lazy" onerror="this.style.display=\'none\'">'+(photos.length>1?'<div class="photo-count">📷 '+photos.length+'</div>':'');
+}
+
+function render(){
+var q=(document.getElementById("searchInput").value||"").toLowerCase();
+var b=document.getElementById("filterBrand").value;
+var c=document.getElementById("filterCategory").value;
+var cond=document.getElementById("filterCondition").value;
+var g=document.getElementById("productsGrid");
+var html="";
+for(var k=0;k<products.length;k++){
+var p=products[k];
+if(q&&p.name.toLowerCase().indexOf(q)<0&&p.brand.toLowerCase().indexOf(q)<0&&p.model.toLowerCase().indexOf(q)<0)continue;
+if(b&&p.brand!==b)continue;
+if(c&&p.category!==c)continue;
+if(cond&&p.condition!==cond)continue;
+var tags="";
+if(p.category)tags+='<span class="tag tag-body">'+p.category+'</span>';
+if(p.body)tags+='<span class="tag tag-body">🚗 '+p.body+'</span>';
+if(p.engines)tags+='<span class="tag tag-eng">⚙️ '+p.engines+'</span>';
+tags+='<span class="tag tag-qty">📦 '+p.qty+' шт.</span>';
+html+='<div class="product-card">';
+html+='<div class="product-image" onclick="viewProduct('+p.id+')">'+imgHtml(p)+'</div>';
+html+='<div class="product-info">';
+html+='<div class="product-name">'+p.name+'</div>';
+html+='<div class="product-sku">Артикул: <span>'+p.id+'</span></div>';
+html+='<div class="product-meta"><div class="product-car">'+p.brand+' '+p.model+'</div><div class="product-price">'+p.price.toLocaleString()+'₽</div></div>';
+html+='<div class="product-tags">'+tags+'</div>';
+html+='<div class="product-footer"><span class="product-condition">'+p.condition+'</span><span class="product-drom">'+(p.drom?"✓ Дром":"—")+'</span></div>';
+html+='<div class="product-actions">';
+html+='<button class="product-btn view" onclick="viewProduct('+p.id+')">👁️</button>';
+html+='<button class="product-btn edit" onclick="openEditModal('+p.id+')">✏️</button>';
+html+='<button class="product-btn sell" onclick="markSold('+p.id+')">✅</button>';
+html+='<button class="product-btn del" onclick="deleteProduct('+p.id+')">🗑️</button>';
+html+='</div></div></div>';
+}
+if(!html)html='<div class="empty-state"><div class="icon">📦</div><h3>Товары не найдены</h3></div>';
+g.innerHTML=html;
+}
+
+function renderSold(){
+var g=document.getElementById("soldGrid");
+var html="";
+for(var k=0;k<sold.length;k++){
+var p=sold[k];
+html+='<div class="product-card sold">';
+html+='<div class="product-image">'+imgHtml(p)+'</div>';
+html+='<div class="product-info">';
+html+='<div class="product-name">'+p.name+'</div>';
+html+='<div class="product-sku">Артикул: <span>'+p.id+'</span></div>';
+html+='<div class="product-meta"><div class="product-car">'+p.brand+' '+p.model+'</div><div class="product-price">'+p.price.toLocaleString()+'₽</div></div>';
+html+='<div class="product-actions">';
+html+='<button class="product-btn sell" onclick="restoreProduct('+p.id+')">↺ Вернуть</button>';
+html+='<button class="product-btn del" onclick="deleteSold('+p.id+')">🗑️</button>';
+html+='</div></div></div>';
+}
+if(!html)html='<div class="empty-state"><div class="icon">✅</div><h3>Нет проданных товаров</h3></div>';
+g.innerHTML=html;
+}
+
+function markSold(id){
+fetch('/api/products/'+id+'/sold',{method:'POST'})
+.then(function(r){return r.json()})
+.then(function(d){
+if(d.success){showToast('Отмечено как проданное','success');loadProducts();loadSold()}
+else showToast('Ошибка','error');
+});
+}
+
+function restoreProduct(id){
+fetch('/api/sold/'+id,{method:'POST'})
+.then(function(r){return r.json()})
+.then(function(d){
+if(d.success){showToast('Возвращено в продажу','info');loadProducts();loadSold()}
+});
+}
+
+function restoreAll(){
+if(!sold.length){showToast('Нет проданных','info');return}
+var promises=[];
+for(var i=0;i<sold.length;i++){
+promises.push(fetch('/api/sold/'+sold[i].id,{method:'POST'}));
+}
+Promise.all(promises).then(function(){
+showToast('Все возвращены','info');
+loadProducts();loadSold();
+});
+}
+
+function deleteProduct(id){
+if(!confirm('Удалить товар?'))return;
+fetch('/api/products/'+id,{method:'DELETE'})
+.then(function(r){return r.json()})
+.then(function(){showToast('Удалено','error');loadProducts()});
+}
+
+function deleteSold(id){
+if(!confirm('Удалить навсегда?'))return;
+var newSold=[];
+for(var i=0;i<sold.length;i++){if(sold[i].id!==id)newSold.push(sold[i])}
+sold=newSold;
+fetch('/api/sold',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sold)})
+.then(function(){showToast('Удалено','error');loadSold()});
+}
+
+function viewProduct(id){
+var p=null;
+for(var i=0;i<products.length;i++){if(products[i].id===id){p=products[i];break}}
+if(!p)for(var j=0;j<sold.length;j++){if(sold[j].id===id){p=sold[j];break}}
+if(!p)return;
+var view=document.getElementById("productView");
+var photos=p.photos||[];
+var galleryHtml='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">';
+if(photos.length>0){
+for(var k=0;k<photos.length;k++){
+galleryHtml+='<img src="'+photos[k]+'" style="width:150px;height:150px;object-fit:cover;border-radius:12px;cursor:pointer;border:2px solid #1e293b" onclick="window.open(\''+photos[k]+'\',\'_blank\')">';
+}
+}else{
+galleryHtml='<div style="width:100%;height:300px;background:#1a2332;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:80px;opacity:.3">🔧</div>';
+}
+galleryHtml+='</div>';
+var tags="";
+if(p.category)tags+='<span class="tag tag-body">'+p.category+'</span>';
+if(p.body)tags+='<span class="tag tag-body">🚗 '+p.body+'</span>';
+if(p.engines)tags+='<span class="tag tag-eng">⚙️ '+p.engines+'</span>';
+tags+='<span class="tag tag-qty">📦 '+p.qty+' шт.</span>';
+var actions='<button class="btn btn-warning" onclick="openEditModal('+p.id+')">✏️ Редактировать</button>';
+actions+='<button class="btn btn-success" onclick="markSold('+p.id+')">✅ Продано</button>';
+actions+='<button class="btn btn-danger" onclick="deleteProduct('+p.id+');showPage(\'products\')">🗑️ Удалить</button>';
+view.innerHTML='<div style="margin-bottom:20px"><button class="btn btn-secondary" onclick="showPage(\'products\')">‹ Назад</button></div>'+
+'<div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:24px">'+
+'<div style="flex:1;min-width:280px">'+galleryHtml+'</div>'+
+'<div style="flex:1;min-width:280px">'+
+'<div style="font-size:28px;font-weight:700;margin-bottom:8px">'+p.name+'</div>'+
+'<div style="font-size:36px;font-weight:700;color:#3584e4;margin-bottom:16px">'+p.price.toLocaleString()+' ₽</div>'+
+'<div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px">'+
+'<div style="display:flex;justify-content:space-between;padding:12px;background:#1a2332;border-radius:12px;border:1px solid #1e293b"><span style="color:#94a3b8">Артикул</span><span style="font-weight:600">#'+p.id+'</span></div>'+
+'<div style="display:flex;justify-content:space-between;padding:12px;background:#1a2332;border-radius:12px;border:1px solid #1e293b"><span style="color:#94a3b8">Состояние</span><span style="font-weight:600">'+p.condition+'</span></div>'+
+'<div style="display:flex;justify-content:space-between;padding:12px;background:#1a2332;border-radius:12px;border:1px solid #1e293b"><span style="color:#94a3b8">Количество</span><span style="font-weight:600">'+p.qty+' шт.</span></div>'+
+'<div style="display:flex;justify-content:space-between;padding:12px;background:#1a2332;border-radius:12px;border:1px solid #1e293b"><span style="color:#94a3b8">Категория</span><span style="font-weight:600">'+(p.category||"—")+'</span></div>'+
+'<div style="display:flex;justify-content:space-between;padding:12px;background:#1a2332;border-radius:12px;border:1px solid #1e293b"><span style="color:#94a3b8">Добавлено</span><span style="font-weight:600">'+(p.date||"")+' '+(p.time||"")+'</span></div>'+
+'</div>'+
+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">'+tags+'</div>'+
+'<div style="display:flex;gap:12px;flex-wrap:wrap">'+actions+'</div></div></div>'+
+'<div style="background:#1a2332;border:1px solid #1e293b;border-radius:16px;padding:20px;margin-bottom:20px">'+
+'<h3 style="margin-bottom:12px;font-size:18px">🚗 Применяемость</h3>'+
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
+'<div style="padding:12px;background:#0a0e1a;border-radius:12px"><div style="font-size:12px;color:#94a3b8;margin-bottom:4px">Марка</div><div style="font-weight:600;font-size:15px">'+(p.brand||"—")+'</div></div>'+
+'<div style="padding:12px;background:#0a0e1a;border-radius:12px"><div style="font-size:12px;color:#94a3b8;margin-bottom:4px">Модель</div><div style="font-weight:600;font-size:15px">'+(p.model||"—")+'</div></div>'+
+'<div style="padding:12px;background:#0a0e1a;border-radius:12px"><div style="font-size:12px;color:#94a3b8;margin-bottom:4px">Кузов</div><div style="font-weight:600;font-size:15px">'+(p.body||"—")+'</div></div>'+
+'<div style="padding:12px;background:#0a0e1a;border-radius:12px"><div style="font-size:12px;color:#94a3b8;margin-bottom:4px">Годы</div><div style="font-weight:600;font-size:15px">'+(p.year||"—")+'</div></div>'+
+'<div style="grid-column:1/-1;padding:12px;background:#0a0e1a;border-radius:12px"><div style="font-size:12px;color:#94a3b8;margin-bottom:4px">Двигатели</div><div style="font-weight:600;font-size:15px">'+(p.engines||"—")+'</div></div>'+
+'</div></div>'+
+(p.desc?'<div style="background:#1a2332;border:1px solid #1e293b;border-radius:16px;padding:20px;margin-bottom:20px"><h3 style="margin-bottom:12px;font-size:18px">📝 Описание</h3><p style="color:#94a3b8;line-height:1.6;font-size:15px">'+p.desc+'</p></div>':'')+
+(p.oem?'<div style="background:#1a2332;border:1px solid #1e293b;border-radius:16px;padding:20px"><h3 style="margin-bottom:12px;font-size:18px">🔢 OEM номер</h3><p style="font-family:monospace;font-size:16px">'+p.oem+'</p></div>':'');
+showPage("view");
+}
+
+function openEditModal(id){
+var p=null;
+for(var i=0;i<products.length;i++){if(products[i].id===id){p=products[i];break}}
+if(!p)return;
+editingId=id;
+document.getElementById("eName").value=p.name||"";
+document.getElementById("eBrand").value=p.brand||"";
+document.getElementById("eModel").value=p.model||"";
+document.getElementById("eBody").value=p.body||"";
+document.getElementById("eYear").value=p.year||"";
+document.getElementById("eEngines").value=p.engines||"";
+document.getElementById("ePrice").value=p.price||0;
+document.getElementById("eQty").value=p.qty||1;
+document.getElementById("eCond").value=p.condition||"б.у";
+document.getElementById("eOem").value=p.oem||"";
+document.getElementById("eCategory").value=p.category||"";
+document.getElementById("editModal").classList.add("active");
+}
+
+function closeEditModal(){document.getElementById("editModal").classList.remove("active");editingId=null}
+
+function saveEdit(){
+if(!editingId)return;
+var data={
+name:document.getElementById("eName").value,
+brand:document.getElementById("eBrand").value,
+model:document.getElementById("eModel").value,
+body:document.getElementById("eBody").value,
+year:document.getElementById("eYear").value,
+engines:document.getElementById("eEngines").value,
+price:+document.getElementById("ePrice").value||0,
+qty:+document.getElementById("eQty").value||1,
+condition:document.getElementById("eCond").value,
+oem:document.getElementById("eOem").value,
+category:document.getElementById("eCategory").value
+};
+fetch('/api/products/'+editingId,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+.then(function(r){return r.json()})
+.then(function(d){
+if(d.success){showToast('✅ Товар обновлён','success');closeEditModal();loadProducts()}
+else showToast('Ошибка','error');
+});
+}
+
+function changeQty(d){
+var inp=document.getElementById("fQty");
+inp.value=Math.max(1,(parseInt(inp.value)||1)+d);
+}
+
+function resetForm(){
+var ids=["fName","fBrand","fModel","fBody","fYear","fEngines","fPrice","fOem","fPhoto","fDesc"];
+for(var i=0;i<ids.length;i++){document.getElementById(ids[i]).value=""}
+document.getElementById("fQty").value=1;
+document.getElementById("fCond").value="б.у";
+tempCar={brand:"",model:"",body:"",years:"",engines:[]};
+selectedCategory="";selectedSubCategory="";
+currentPhotos=[];
+document.getElementById("subCatGroup").style.display="none";
+document.getElementById("aiCarInfo").textContent="Не выбрано";
+renderCatalog();
+renderPhotos();
+}
+
+async function saveProduct(){
+var name=document.getElementById("fName").value.trim();
+var brand=tempCar.brand||document.getElementById("fBrand")?.value?.trim()||"";
+var model=tempCar.model||document.getElementById("fModel")?.value?.trim()||"";
+var price=document.getElementById("fPrice").value;
+
+if(!name){showToast("❌ Укажите наименование","error");return}
+if(!brand){showToast("❌ Выберите автомобиль","error");return}
+if(!model){showToast("❌ Выберите модель авто","error");return}
+if(!price||+price<=0){showToast("❌ Укажите цену","error");return}
+
+var data={
+name:name,
+brand:brand,
+model:model+(tempCar.body?" "+tempCar.body:""),
+year:document.getElementById("fYear").value||tempCar.years||"",
+body:tempCar.body||document.getElementById("fBody")?.value||"",
+engines:tempCar.engines.join(", ")||document.getElementById("fEngines")?.value||"",
+price:+price,
+qty:+document.getElementById("fQty").value||1,
+condition:document.getElementById("fCond").value,
+photos:currentPhotos.slice(),
+oem:document.getElementById("fOem").value,
+desc:document.getElementById("fDesc").value,
+category:selectedCategory,
+subCategory:selectedSubCategory
+};
+
+try{
+var response=await fetch('/api/products',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify(data)
+});
+var result=await response.json();
+if(response.ok){
+showToast("✅ Товар добавлен!","success");
+resetForm();
+loadProducts();
+showPage("products");
+}else{
+showToast("❌ Ошибка: "+(result.error||"неизвестно"),"error");
+}
+}catch(e){
+showToast("❌ Ошибка соединения","error");
+}
+}
+
+function renderPhotos(){
+var container=document.getElementById("photoGallery");
+if(!container)return;
+if(!currentPhotos.length){
+container.innerHTML='<p style="color:var(--txt2);font-size:13px;padding:20px;text-align:center">Фото не добавлены. Загрузите с ПК или добавьте по URL.</p>';
+return;
+}
+var html="";
+for(var i=0;i<currentPhotos.length;i++){
+html+='<div class="photo-item">';
+html+='<img src="'+currentPhotos[i]+'" onclick="window.open(\''+currentPhotos[i]+'\',\'_blank\')">';
+html+='<button class="remove" onclick="removePhoto('+i+')">×</button>';
+html+='<div class="num">'+(i+1)+'</div>';
+html+='</div>';
+}
+container.innerHTML=html;
+document.getElementById("photoCount").textContent=currentPhotos.length;
+}
+
+function removePhoto(index){
+currentPhotos.splice(index,1);
+renderPhotos();
+}
+
+async function uploadPhoto(input){
+var files=input.files;
+if(!files||!files.length)return;
+for(var i=0;i<files.length;i++){
+if(currentPhotos.length>=10){
+showToast('Максимум 10 фото','error');
+break;
+}
+var formData=new FormData();
+formData.append('file',files[i]);
+try{
+var response=await fetch('/api/upload',{method:'POST',body:formData});
+var result=await response.json();
+if(result.success){
+currentPhotos.push(result.url);
+showToast('📷 Фото загружено','success');
+}else{
+showToast('❌ Ошибка: '+result.error,'error');
+}
+}catch(e){
+showToast('❌ Ошибка загрузки фото','error');
+}
+}
+renderPhotos();
+input.value='';
+}
+
+function addPhotoUrl(){
+var url=prompt('Вставьте URL фото:');
+if(url&&url.trim()){
+if(currentPhotos.length>=10){
+showToast('Максимум 10 фото','error');
+return;
+}
+currentPhotos.push(url.trim());
+renderPhotos();
+showToast('📷 Фото добавлено','success');
+}
+}
+
+function clearAllPhotos(){
+if(currentPhotos.length===0)return;
+if(confirm('Удалить все фото?')){
+currentPhotos=[];
+renderPhotos();
+}
+}
+
+function renderCatalog(){
+var grid=document.getElementById("catalogGrid");
+var html="";
+var keys=Object.keys(PARTS_CATALOG);
+for(var i=0;i<keys.length;i++){
+var name=keys[i];
+var data=PARTS_CATALOG[name];
+var count=0;
+for(var j=0;j<products.length;j++){if(products[j].category===name)count++}
+var cls=selectedCategory===name?"catalog-cat active":"catalog-cat";
+html+='<div class="'+cls+'" onclick="selectCategory(\''+name+'\')">';
+html+='<div class="cat-icon">'+data.icon+'</div>';
+html+='<div class="cat-name">'+name+'</div>';
+html+='<div class="cat-count">'+data.subs.length+' · '+count+'</div>';
+html+='</div>';
+}
+grid.innerHTML=html;
+}
+
+function selectCategory(name){
+if(selectedCategory===name){
+selectedCategory="";selectedSubCategory="";
+document.getElementById("subCatGroup").style.display="none";
+renderCatalog();
+return;
+}
+selectedCategory=name;selectedSubCategory="";
+renderCatalog();
+renderSubCatalog();
+document.getElementById("subCatGroup").style.display="block";
+}
+
+function renderSubCatalog(){
+var sub=document.getElementById("subCatalog");
+var data=PARTS_CATALOG[selectedCategory];
+if(!data){sub.innerHTML="";return}
+var html="";
+for(var i=0;i<data.subs.length;i++){
+var s=data.subs[i];
+var cls=selectedSubCategory===s?"catalog-sub-item active":"catalog-sub-item";
+html+='<div class="'+cls+'" onclick="selectSubCategory(\''+s+'\')">'+s+'</div>';
+}
+sub.innerHTML=html;
+}
+
+function selectSubCategory(name){
+selectedSubCategory=name;
+document.getElementById("fName").value=name;
+renderSubCatalog();
+showToast("Выбрано: "+name,"info");
+}
+
+function openCarModal(){
+carStep=0;
+carSel={brand:"",model:"",body:"",years:"",engines:[]};
+document.getElementById("carSearch").value="";
+document.getElementById("carModal").classList.add("active");
+renderCarStep();
+}
+
+function closeCarModal(){document.getElementById("carModal").classList.remove("active")}
+
+function renderCarStep(){
+var q=(document.getElementById("carSearch").value||"").toLowerCase();
+var steps=["Марка","Модель","Кузов","Моторы"];
+var tabsHtml="";
+for(var i=0;i<steps.length;i++){
+var cls="car-tab";
+if(carSel.brand&&i===0)cls+=" done";
+if(carSel.model&&i===1)cls+=" done";
+if(carSel.body&&i===2)cls+=" done";
+if(carSel.engines.length&&i===3)cls+=" done";
+if(carStep===i)cls+=" active";
+tabsHtml+='<div class="'+cls+'" onclick="goToStep('+i+')">'+(i+1)+'. '+steps[i]+'</div>';
+}
+document.getElementById("carTabs").innerHTML=tabsHtml;
+document.getElementById("carBack").style.display=carStep>0?"flex":"none";
+var list=document.getElementById("carList");
+var apply=document.getElementById("carApply");
+apply.disabled=!(carSel.brand&&carSel.model&&carSel.body&&carSel.engines.length);
+var html="";
+if(carStep===0){
+var brands=Object.keys(CARS);
+var items=[];
+for(var k=0;k<brands.length;k++){if(!q||brands[k].toLowerCase().indexOf(q)>=0)items.push(brands[k])}
+if(!items.length){list.innerHTML='<div class="empty-state"><div class="icon">🔍</div><h3>Марка не найдена</h3></div>';return}
+for(var k=0;k<items.length;k++){
+var c=items[k];
+var totalBodies={};
+for(var z=0;z<CARS[c].length;z++){totalBodies[CARS[c][z].b]=1}
+var bodyCount=Object.keys(totalBodies).length;
+html+='<div class="car-item" onclick="pickBrand(\''+c+'\')"><div class="ci-check"></div><div><div class="ci-name">'+c+'</div><div class="ci-sub">'+CARS[c].length+' записей · '+bodyCount+' кузовов</div></div></div>';
+}
+list.innerHTML=html;
+}
+else if(carStep===1){
+var models={};
+for(var k=0;k<(CARS[carSel.brand]||[]).length;k++){models[CARS[carSel.brand][k].m]=1}
+var mkeys=Object.keys(models);
+var items=[];
+for(var k=0;k<mkeys.length;k++){if(!q||mkeys[k].toLowerCase().indexOf(q)>=0)items.push(mkeys[k])}
+if(!items.length){list.innerHTML='<div class="empty-state"><div class="icon">🔍</div><h3>Модель не найдена</h3></div>';return}
+for(var k=0;k<items.length;k++){
+var bs=[];
+for(var y=0;y<CARS[carSel.brand].length;y++){
+if(CARS[carSel.brand][y].m===items[k]&&bs.indexOf(CARS[carSel.brand][y].b)<0)bs.push(CARS[carSel.brand][y].b);
+}
+html+='<div class="car-item" onclick="pickModel(\''+items[k].replace(/'/g,"\\'")+'\')"><div class="ci-check"></div><div><div class="ci-name">'+items[k]+'</div><div class="ci-sub">Кузова: '+bs.join(", ")+'</div></div></div>';
+}
+list.innerHTML=html;
+}
+else if(carStep===2){
+var bodies=[];
+for(var k=0;k<(CARS[carSel.brand]||[]).length;k++){
+var c=CARS[carSel.brand][k];
+if(c.m===carSel.model&&(!q||c.b.toLowerCase().indexOf(q)>=0))bodies.push(c);
+}
+if(!bodies.length){list.innerHTML='<div class="empty-state"><div class="icon">🔍</div><h3>Кузов не найден</h3></div>';return}
+for(var k=0;k<bodies.length;k++){
+var selCls=carSel.body===bodies[k].b?"car-item selected":"car-item";
+var check=carSel.body===bodies[k].b?"✓":"";
+html+='<div class="'+selCls+'" onclick="pickBody(\''+bodies[k].b+'\',\''+bodies[k].y+'\')"><div class="ci-check">'+check+'</div><div><div class="ci-name">'+bodies[k].b+'</div><div class="ci-sub">'+bodies[k].y+' · Моторы: '+bodies[k].e.join(", ")+'</div></div></div>';
+}
+list.innerHTML=html;
+}
+else{
+var cur=null;
+for(var k=0;k<(CARS[carSel.brand]||[]).length;k++){
+if(CARS[carSel.brand][k].m===carSel.model&&CARS[carSel.brand][k].b===carSel.body){cur=CARS[carSel.brand][k];break}
+}
+var engs=cur?cur.e:[];
+var filteredEngs=[];
+for(var k=0;k<engs.length;k++){if(!q||engs[k].toLowerCase().indexOf(q)>=0)filteredEngs.push(engs[k])}
+if(!filteredEngs.length){list.innerHTML='<div class="empty-state"><div class="icon">🔍</div><h3>Мотор не найден</h3></div>';return}
+html='<div style="font-size:13px;color:#94a3b8;margin-bottom:12px">Выберите один или несколько двигателей:</div><div class="eng-chips">';
+for(var k=0;k<filteredEngs.length;k++){
+var e=filteredEngs[k];
+var engCls=carSel.engines.indexOf(e)>=0?"eng-chip selected":"eng-chip";
+html+='<div class="'+engCls+'" onclick="toggleEng(\''+e+'\')">'+e+'</div>';
+}
+html+='</div>';
+list.innerHTML=html;
+}
+}
+
+function goToStep(s){carStep=s;renderCarStep()}
+function pickBrand(b){carSel.brand=b;carSel.model="";carSel.body="";carSel.engines=[];carStep=1;renderCarStep()}
+function pickModel(m){carSel.model=m;carSel.body="";carSel.engines=[];carStep=2;renderCarStep()}
+function pickBody(b,y){carSel.body=b;carSel.years=y;carSel.engines=[];carStep=3;renderCarStep()}
+function toggleEng(e){var idx=carSel.engines.indexOf(e);if(idx>=0){carSel.engines.splice(idx,1)}else{carSel.engines.push(e)}renderCarStep()}
+function carGoBack(){carStep=Math.max(0,carStep-1);if(carStep===0)carSel.model="";if(carStep===1)carSel.body="";if(carStep===2)carSel.engines=[];renderCarStep()}
+
+function applyCar(){
+if(!carSel.body)return;
+tempCar={brand:carSel.brand,model:carSel.model,body:carSel.body,years:carSel.years,engines:carSel.engines};
+document.getElementById("fYear").value=carSel.years;
+document.getElementById("fBody").value=carSel.body;
+document.getElementById("fEngines").value=carSel.engines.join(", ");
+document.getElementById("aiCarInfo").innerHTML='<div style="background:#0a0e1a;border:1px solid #1a5fb4;border-radius:12px;padding:14px;margin-top:8px"><div style="font-weight:700;font-size:15px;margin-bottom:6px">'+carSel.brand+' '+carSel.model+'</div><div style="font-size:13px;color:#94a3b8;margin-bottom:4px">Кузов: <b style="color:#fff">'+carSel.body+'</b></div><div style="font-size:13px;color:#94a3b8;margin-bottom:4px">Годы: <b style="color:#fff">'+carSel.years+'</b></div><div style="font-size:13px;color:#94a3b8">Моторы: <b style="color:#fff">'+(carSel.engines.join(", ")||"—")+'</b></div></div>';
+closeCarModal();
+showToast("🚗 Автомобиль выбран","success");
+}
+
+// ============ ВЫГРУЗКА НА ДРОМ ============
+async function loadDromProducts() {
+  try {
+    const response = await fetch('/api/products');
+    dromProducts = await response.json();
+    
+    const cats = [...new Set(dromProducts.map(p => p.category).filter(Boolean))].sort();
+    const brands = [...new Set(dromProducts.map(p => p.brand).filter(Boolean))].sort();
+    
+    const catSelect = document.getElementById('dromFilterCat');
+    const brandSelect = document.getElementById('dromFilterBrand');
+    
+    catSelect.innerHTML = '<option value="">Все категории</option>' + 
+      cats.map(c => '<option value="'+c+'">'+c+'</option>').join('');
+    brandSelect.innerHTML = '<option value="">Все марки</option>' + 
+      brands.map(b => '<option value="'+b+'">'+b+'</option>').join('');
+    
+    renderDromList();
+    updateDromStats();
+  } catch (e) {
+    console.error('Ошибка загрузки:', e);
+  }
+}
+
+function getFilteredDromProducts() {
+  const search = (document.getElementById('dromSearch').value || '').toLowerCase();
+  const cat = document.getElementById('dromFilterCat').value;
+  const brand = document.getElementById('dromFilterBrand').value;
+  const cond = document.getElementById('dromFilterCond').value;
+  
+  return dromProducts.filter(p => {
+    if (search && !p.name.toLowerCase().includes(search) && 
+        !(p.brand||'').toLowerCase().includes(search) &&
+        !(p.model||'').toLowerCase().includes(search)) return false;
+    if (cat && p.category !== cat) return false;
+    if (brand && p.brand !== brand) return false;
+    if (cond && p.condition !== cond) return false;
+    return true;
+  });
+}
+
+function renderDromList() {
+  const list = document.getElementById('dromProductList');
+  const filtered = getFilteredDromProducts();
+  
+  document.getElementById('totalCount').textContent = filtered.length;
+  
+  if (filtered.length === 0) {
+    list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--txt2)">Нет товаров</div>';
+    updateSelectedCount();
+    return;
+  }
+  
+  list.innerHTML = filtered.map(p => {
+    const photos = p.photos || (p.photo ? [p.photo] : []);
+    const thumb = photos.length > 0 ? photos[0] : '';
+    const isSelected = selectedProducts.has(p.id);
+    
+    return '<div class="drom-item '+(isSelected?'selected':'')+'" onclick="toggleDromProduct('+p.id+', event)">'+
+      '<input type="checkbox" '+(isSelected?'checked':'')+' onclick="event.stopPropagation();toggleDromProduct('+p.id+')">'+
+      (thumb ? '<img src="'+thumb+'" class="drom-thumb" onerror="this.style.display=\'none\'">' : '<div class="drom-thumb" style="display:flex;align-items:center;justify-content:center;font-size:20px">📦</div>')+
+      '<div class="drom-info-box">'+
+        '<div class="drom-name">'+p.name+'</div>'+
+        '<div class="drom-meta">'+p.brand+' '+p.model+' '+(p.body?'• '+p.body:'')+' '+(p.year?'• '+p.year:'')+'</div>'+
+      '</div>'+
+      '<div class="drom-price">'+p.price.toLocaleString()+' ₽</div>'+
+    '</div>';
+  }).join('');
+  
+  updateSelectedCount();
+}
+
+function toggleDromProduct(id, event) {
+  if (selectedProducts.has(id)) {
+    selectedProducts.delete(id);
+  } else {
+    selectedProducts.add(id);
+  }
+  renderDromList();
+}
+
+function filterDromProducts() {
+  renderDromList();
+}
+
+function selectAllDrom() {
+  const filtered = getFilteredDromProducts();
+  filtered.forEach(p => selectedProducts.add(p.id));
+  renderDromList();
+}
+
+function selectNoneDrom() {
+  selectedProducts.clear();
+  renderDromList();
+}
+
+function selectWithPhotos() {
+  selectedProducts.clear();
+  const filtered = getFilteredDromProducts();
+  filtered.forEach(p => {
+    const photos = p.photos || (p.photo ? [p.photo] : []);
+    if (photos.length > 0) selectedProducts.add(p.id);
+  });
+  renderDromList();
+}
+
+function selectWithoutPhotos() {
+  selectedProducts.clear();
+  const filtered = getFilteredDromProducts();
+  filtered.forEach(p => {
+    const photos = p.photos || (p.photo ? [p.photo] : []);
+    if (photos.length === 0) selectedProducts.add(p.id);
+  });
+  renderDromList();
+}
+
+function updateSelectedCount() {
+  const count = selectedProducts.size;
+  document.getElementById('selectedCount').textContent = count;
+  document.getElementById('zipBtnCount').textContent = count;
+  
+  const estimated = (count * 0.3 + count * 1.5).toFixed(1);
+  document.getElementById('estimatedSize').textContent = '~' + estimated + ' МБ';
+}
+
+async function downloadSelectedZip() {
+  if (selectedProducts.size === 0) {
+    document.getElementById('zipStatus').innerHTML = '<span style="color:#ef4444">❌ Выберите хотя бы один товар</span>';
+    return;
+  }
+  
+  const btn = document.getElementById('zipBtn');
+  const status = document.getElementById('zipStatus');
+  
+  btn.disabled = true;
+  btn.textContent = '⏳ Генерация ZIP...';
+  status.innerHTML = '<span style="color:#f59e0b">📦 Создаём архив...</span>';
+  
+  try {
+    const response = await fetch('/api/export/drom-zip', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: Array.from(selectedProducts) })
+    });
+    
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error || 'Ошибка сервера');
+    }
+    
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'drom_export_'+selectedProducts.size+'_tovarov.zip';
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    
+    const sizeMB = (blob.size / 1024 / 1024).toFixed(2);
+    status.innerHTML = '<span style="color:#22c55e">✅ ZIP скачан! '+selectedProducts.size+' товаров, '+sizeMB+' МБ</span>';
+    showToast('📦 ZIP скачан: '+selectedProducts.size+' товаров', 'success');
+    
+  } catch (e) {
+    status.innerHTML = '<span style="color:#ef4444">❌ Ошибка: '+e.message+'</span>';
+    showToast('❌ Ошибка создания ZIP', 'error');
+  }
+  
+  btn.disabled = false;
+  btn.textContent = '📦 Скачать ZIP выбранных ('+selectedProducts.size+')';
+}
+
+async function downloadSelectedCsv() {
+  if (selectedProducts.size === 0) {
+    document.getElementById('zipStatus').innerHTML = '<span style="color:#ef4444">❌ Выберите хотя бы один товар</span>';
+    return;
+  }
+  
+  try {
+    const response = await fetch('/api/export/drom-csv', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: Array.from(selectedProducts) })
+    });
+    
+    if (!response.ok) throw new Error('Ошибка сервера');
+    
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'drom_export_'+selectedProducts.size+'.csv';
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    
+    showToast('📄 CSV скачан', 'success');
+  } catch (e) {
+    showToast('❌ Ошибка: '+e.message, 'error');
+  }
+}
+
+async function downloadAllDromZip() {
+  if (!confirm('Скачать ZIP со ВСЕМИ '+dromProducts.length+' товарами? Это может быть большой файл.')) return;
+  
+  const status = document.getElementById('zipStatus');
+  status.innerHTML = '<span style="color:#f59e0b">📦 Создаём архив со всеми товарами...</span>';
+  
+  try {
+    const response = await fetch('/api/export/drom-zip-all');
+    if (!response.ok) throw new Error('Ошибка сервера');
+    
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'drom_export_all.zip';
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    
+    const sizeMB = (blob.size / 1024 / 1024).toFixed(2);
+    status.innerHTML = '<span style="color:#22c55e">✅ ZIP скачан! '+sizeMB+' МБ</span>';
+    showToast('📦 ZIP со всеми товарами скачан', 'success');
+  } catch (e) {
+    status.innerHTML = '<span style="color:#ef4444">❌ Ошибка: '+e.message+'</span>';
+    showToast('❌ Ошибка', 'error');
+  }
+}
+
+async function updateDromStats() {
+  try {
+    let withPhotos = 0;
+    let withoutPhotos = 0;
+    
+    dromProducts.forEach(p => {
+      const photos = p.photos || (p.photo ? [p.photo] : []);
+      if (photos.length > 0) withPhotos++;
+      else withoutPhotos++;
+    });
+    
+    const el1 = document.getElementById('dromTotalProducts');
+    const el2 = document.getElementById('dromWithPhotos');
+    const el3 = document.getElementById('dromWithoutPhotos');
+    
+    if (el1) el1.textContent = dromProducts.length;
+    if (el2) el2.textContent = withPhotos;
+    if (el3) el3.textContent = withoutPhotos;
+    
+  } catch (e) {
+    console.error('Ошибка статистики:', e);
+  }
+}
+
+function showPage(id){
+var pages=document.querySelectorAll(".page");
+for(var i=0;i<pages.length;i++)pages[i].classList.remove("active");
+var navs=document.querySelectorAll(".nav-item");
+for(var j=0;j<navs.length;j++)navs[j].classList.remove("active");
+var pg=document.getElementById("page-"+id);
+if(pg)pg.classList.add("active");
+var ni=document.querySelector('.nav-item[data-page="'+id+'"]');
+if(ni)ni.classList.add("active");
+var t={products:"Товары",sold:"Проданные",add:"Добавление товара",view:"Просмотр товара",import:"Импорт",drom:"Выгрузка на Дром"};
+document.getElementById("pageTitle").textContent=t[id]||"Товары";
+if(id==="sold")loadSold();
+if(id==="add"){renderCatalog();renderPhotos()}
+if(id==="drom"){loadDromProducts()}
+if(window.innerWidth<768)document.getElementById("sidebar").classList.remove("open");
+}
+
+function toggleSidebar(){document.getElementById("sidebar").classList.toggle("open")}
+
+function handleLogin(e){
+e.preventDefault();
+var u=document.getElementById("loginUsername").value;
+var p=document.getElementById("loginPassword").value;
+if(u===CREDENTIALS.username&&p===CREDENTIALS.password){
+document.getElementById("loginScreen").style.display="none";
+document.getElementById("mainApp").style.display="flex";
+loadProducts();
+}else{
+document.getElementById("loginError").classList.add("show");
+setTimeout(function(){document.getElementById("loginError").classList.remove("show")},3000);
+}
+}
+
+function handleLogout(){
+if(confirm("Выйти?")){
+document.getElementById("mainApp").style.display="none";
+document.getElementById("loginScreen").style.display="flex";
+document.getElementById("loginUsername").value="";
+document.getElementById("loginPassword").value="";
+}
+}
+
+function handleFileUpload(e){
+var f=e.target.files[0];
+if(!f)return;
+showToast('Файл "'+f.name+'" загружен!','success');
+}
+
+function showToast(msg,type){
+type=type||"info";
+var c=document.getElementById("toastContainer");
+var t=document.createElement("div");
+t.className="toast "+type;
+var icon=type==="success"?"✓":type==="error"?"✗":"ℹ";
+t.innerHTML='<span>'+icon+'</span> '+msg;
+c.appendChild(t);
+setTimeout(function(){
+t.style.opacity="0";
+t.style.transform="translateX(100%)";
+t.style.transition=".3s";
+setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},300);
+},4000);
+}
+
+document.addEventListener("click",function(e){
+if(!e.target.closest(".sidebar")&&!e.target.closest(".mobile-menu-btn")&&window.innerWidth<768){
+document.getElementById("sidebar").classList.remove("open");
+}
+});
+
+initLogos();
+var navs=document.querySelectorAll(".nav-item[data-page]");
+for(var i=0;i<navs.length;i++){
+navs[i].addEventListener("click",function(){showPage(this.getAttribute("data-page"))});
+}
+</script>
+</body>
+</html>

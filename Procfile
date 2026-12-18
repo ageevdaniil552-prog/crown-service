@@ -1,0 +1,1 @@
+"web: python server.py" | Out-File -Encoding ascii Procfile

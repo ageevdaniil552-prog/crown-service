@@ -1,0 +1,7 @@
+@"
+flask
+flask-cors
+Pillow
+requests
+gunicorn
+"@ | Out-File -Encoding utf8 requirements.txt
