@@ -1,1 +1,73 @@
-[]
+[
+  {
+    "id": 369,
+    "name": "ЭБУ QR20DE",
+    "brand": "Nissan",
+    "model": "Primera P12",
+    "year": "2001—2007",
+    "body": "P12",
+    "engines": "QR20DE",
+    "price": 3000,
+    "qty": 1,
+    "condition": "б.у",
+    "drom": true,
+    "date": "20.12.2026",
+    "time": "14:16",
+    "photos": [
+      "/uploads/IMG_1802_1797765349.jpeg"
+    ],
+    "oem": "",
+    "desc": "",
+    "category": "",
+    "subCategory": "",
+    "sold": true
+  },
+  {
+    "id": 96,
+    "name": "Катушка зажигания",
+    "brand": "Toyota",
+    "model": "Gaia I",
+    "year": "1998—2004",
+    "price": 1000,
+    "qty": 1,
+    "condition": "б.у",
+    "drom": true,
+    "date": "12.12.2026",
+    "time": "00:19",
+    "photos": [
+      "https://1158.razbir.ru/uploads/1158_IrMj68/2026-12/SnR97Mhb5.jpg"
+    ],
+    "category": "Система зажигания",
+    "subCategory": "Катушка зажигания",
+    "oem": "",
+    "desc": "",
+    "body": "",
+    "engines": "",
+    "sold": true
+  },
+  {
+    "id": 286,
+    "name": "Дроссельная заслонка",
+    "brand": "Honda",
+    "model": "Stream RN",
+    "year": "2000—2006",
+    "body": "RN",
+    "engines": "K20A",
+    "price": 2500,
+    "qty": 1,
+    "condition": "б.у",
+    "drom": true,
+    "date": "16.12.2026",
+    "time": "22:26",
+    "photos": [
+      "/uploads/IMG_1668_1797449140.jpeg",
+      "/uploads/IMG_1669_1797449140.jpeg",
+      "/uploads/IMG_1670_1797449140.jpeg"
+    ],
+    "oem": "",
+    "desc": "",
+    "category": "",
+    "subCategory": "",
+    "sold": true
+  }
+]
